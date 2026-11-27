@@ -133,7 +133,7 @@ export function HarvestPop({
         >
           {sparkle ? ts("pop", { crop }) : t("harvested", { crop })}
         </motion.p>
-        {sparkle && (
+        {sparkle && (value === undefined || firstKindCoins !== undefined) && (
           <motion.p
             role="status"
             className="text-center text-sm font-bold text-primary"
@@ -141,7 +141,7 @@ export function HarvestPop({
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.25 }}
           >
-            {ts("popPrice")}
+            {value === undefined && <span className="block">{ts("popPrice")}</span>}
             {firstKindCoins !== undefined && (
               <span className="block">{ts("firstKind", { n: firstKindCoins })}</span>
             )}
@@ -154,7 +154,7 @@ export function HarvestPop({
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.25 }}
           >
-            {t("harvestValue", { n: value })}
+            {sparkle ? ts("popValue", { n: value }) : t("harvestValue", { n: value })}
           </motion.p>
         )}
       </motion.button>

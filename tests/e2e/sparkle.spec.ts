@@ -75,9 +75,10 @@ test("SPK-2 a sparkle harvest: the moment says 3x and the dex coins; the shelf n
   await page.getByRole("dialog", { name: "Focus" }).getByRole("button", { name: "Harvest" }).click();
   // With motion off the sparkle moment still shows, standing still.
   await expect(page.getByText("Sparkle Radish!")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Sells for 3× at the market" })).toContainText(
-    "New in your sparkle dex: +20 coins",
-  );
+  await expect(page.getByText(/^Sells for \d+ coins at the market \(3×\)$/)).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "New in your sparkle dex: +20 coins" }),
+  ).toBeVisible();
   expect(await rest(`inventory?user_id=eq.${id}&item_id=like.sparkle:*&select=item_id,qty`)).toEqual([
     // Prismatic: its one growing day had its first 10 minutes.
     { item_id: "sparkle:radish:prismatic:100", qty: 1 },
@@ -113,6 +114,7 @@ test("SPK-3 the morning pat: after a live I'm up, one tap, once a day", async ({
   await page.getByRole("button", { name: /I'm up/ }).click();
   const pat = page.getByRole("button", { name: "Pat Som good morning (once a day)" });
   await expect(pat).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Som may have a small gift for you.")).toBeVisible();
   await pat.click();
   // signIn's test roll (0.9999) is a coins day.
   await expect(page.getByRole("status").filter({ hasText: "Som found 5 coins for you." })).toBeVisible();
@@ -120,4 +122,6 @@ test("SPK-3 the morning pat: after a live I'm up, one tap, once a day", async ({
   await dismissNightOffer(page);
   await expect(page.getByRole("button", { name: /I'm up/ })).toHaveCount(0);
   await expect(pat).toHaveCount(0);
+  // One wake result, not a copy per card (a shared React key once duplicated it).
+  await expect(page.getByText(/on time!/)).toHaveCount(1);
 });

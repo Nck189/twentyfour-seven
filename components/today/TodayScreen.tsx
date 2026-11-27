@@ -361,7 +361,7 @@ export function TodayScreen() {
       {wake?.event?.date === tl.date &&
         !wake.event.backfilled &&
         !today.firstDay &&
-        (cur?.key === "wake" || cur?.key === "focus") && <PatSom key={tl.date} today={tl.date} />}
+        (cur?.key === "wake" || cur?.key === "focus") && <PatSom key={`pat-${tl.date}`} today={tl.date} />}
 
       {showCurrent && !curTracked && (
         // Rule B: a block this person doesn't track has its time, but no check-in to do.

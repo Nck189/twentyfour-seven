@@ -75,15 +75,18 @@ export function PatSom({ today }: { today: string }) {
   return (
     <section className="mx-4 mb-3 flex items-center gap-3 rounded-[var(--radius-lg)] bg-surface p-3 lg:mx-6">
       <SomArt pose="stretch" className="h-12 w-12 shrink-0" />
-      <button
-        type="button"
-        aria-label={t("patLabel")}
-        disabled={state === "busy"}
-        onClick={() => void pat()}
-        className="tap min-h-11 flex-1 rounded-full bg-primary-soft px-4 text-left text-sm font-bold disabled:opacity-60"
-      >
-        {t("pat")}
-      </button>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="text-xs text-muted">{t("patHint")}</p>
+        <button
+          type="button"
+          aria-label={t("patLabel")}
+          disabled={state === "busy"}
+          onClick={() => void pat()}
+          className="tap min-h-11 rounded-full bg-primary-soft px-4 text-left text-sm font-bold disabled:opacity-60"
+        >
+          {t("pat")}
+        </button>
+      </div>
       {state === "error" && (
         <span role="alert" className="text-xs font-bold text-accent">
           {t("patError")}

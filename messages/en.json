@@ -341,7 +341,9 @@
       "patCoins": "Som found {n} coins for you.",
       "dexTitle": "Sparkle crops",
       "dexNone": "None yet. Any crop can come out sparkling at harvest.",
-      "patError": "Couldn't reach Som. Try again."
+      "patError": "Couldn't reach Som. Try again.",
+      "patHint": "Som may have a small gift for you.",
+      "popValue": "Sells for {n} coins at the market (3×)"
     }
   },
   "crops": {
