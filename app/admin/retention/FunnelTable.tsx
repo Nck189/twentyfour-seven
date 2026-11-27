@@ -24,7 +24,7 @@ export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
         {label}
       </th>
       <td className="p-2">{show(s)}</td>
-      <td className="p-2 text-muted">{s.n}</td>
+      <td className="p-2 text-muted">{s.n ?? "—"}</td>
     </tr>
   );
   return (

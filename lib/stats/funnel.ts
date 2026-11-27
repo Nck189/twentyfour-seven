@@ -29,7 +29,8 @@ export type FunnelInput = {
   pulse: readonly Pulse[];
 };
 
-export type Share = { n: number; rate: number | null };
+/** `n`: person-days counted; both null when too few people are behind it. */
+export type Share = { n: number | null; rate: number | null };
 export type Funnel = {
   activeDays: number;
   people: number;
@@ -45,10 +46,8 @@ export type Funnel = {
   pulse: Record<Pulse, number> & { n: number };
 };
 
-const share = (hits: number, n: number, people: number): Share => ({
-  n,
-  rate: n >= MIN_N && people >= MIN_PEOPLE ? hits / n : null,
-});
+const share = (hits: number, n: number, people: number): Share =>
+  people < MIN_PEOPLE ? { n: null, rate: null } : { n, rate: n >= MIN_N ? hits / n : null };
 
 export function pilotFunnel(i: FunnelInput): Funnel {
   const days = new Set(i.days);

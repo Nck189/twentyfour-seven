@@ -32,14 +32,14 @@ describe("pilot funnel (F)", () => {
     );
     // Two people: too few to show anything (G7 EF S2), whatever the days.
     expect(f).toMatchObject({ activeDays: 6, people: 2, enough: false, untrackedPeople: null });
-    expect(f.wake).toEqual({ n: 6, rate: null });
+    expect(f.wake).toEqual({ n: null, rate: null });
     expect(f.tools.plan_as_usual).toBeNull();
     expect(f.pulse).toEqual({ never: 2, bit: 1, often: 0, n: 3 });
     expect(MIN_N).toBe(5);
   });
   it("days outside the window don't count", () => {
     const f = pilotFunnel(base({ active: new Set(["a|2026-11-01"]) }));
-    expect(f).toMatchObject({ activeDays: 0, people: 0, wake: { n: 0, rate: null } });
+    expect(f).toMatchObject({ activeDays: 0, people: 0, wake: { n: null, rate: null } });
   });
   it("G7 EF S2: fewer than MIN_PEOPLE people hides every share and count, however many days they logged", () => {
     const days14 = Array.from({ length: 14 }, (_, i) => `2026-11-${String(10 + i).padStart(2, "0")}`);
@@ -57,7 +57,7 @@ describe("pilot funnel (F)", () => {
       }),
     );
     expect(f.enough).toBe(false);
-    expect(f.wake.rate).toBeNull();
+    expect(f.wake).toEqual({ n: null, rate: null }); // not even the day count (G7 EF re-review)
     expect(f.blocks.work.rate).toBeNull();
     expect(f.untrackedPeople).toBeNull();
     expect(f.tools.plan_as_usual).toBeNull();
@@ -71,7 +71,7 @@ describe("pilot funnel (F)", () => {
     const f = pilotFunnel(base({ active, settings: new Map(["c", "d", "e"].map((u) => [u, off])) }));
     expect(f.enough).toBe(true);
     expect(f.wake).toMatchObject({ n: 15, rate: 0 });
-    expect(f.blocks.focus).toEqual({ n: 6, rate: null });
+    expect(f.blocks.focus).toEqual({ n: null, rate: null }); // 2 people track it: nothing shown
     expect(f.blocks.work.rate).toBe(0);
     expect(f.untrackedPeople).toBe(3);
   });
