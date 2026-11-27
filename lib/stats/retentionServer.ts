@@ -188,8 +188,11 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | "error"
       users,
       pulse: [...pulse.values()],
     });
-  } catch {
-    // Say so on the page rather than leaving the section out (G7 EF S3).
+  } catch (e) {
+    // Say so on the page rather than leaving the section out (G7 EF S3); the cause goes to the
+    // server log (Vercel), never to the page.
+    // eslint-disable-next-line no-console
+    console.error("pilot funnel failed", e);
     return "error";
   }
 }
