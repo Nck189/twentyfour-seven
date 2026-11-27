@@ -31,6 +31,7 @@ import { LastChanceLine } from "@/components/farm/LastChanceLine";
 import { AddBlockLine } from "@/components/today/AddBlockLine";
 import { BlockAdjust } from "@/components/today/BlockAdjust";
 import { MorningCheck } from "@/components/today/MorningCheck";
+import { PatSom } from "@/components/today/PatSom";
 import { NextLine } from "@/components/today/NextLine";
 import { untrackedBlocks, untrackedOn } from "@/content/blocks";
 import { useUnlocks } from "@/lib/unlocks/useUnlocks";
@@ -356,6 +357,11 @@ export function TodayScreen() {
         tl.mode === "normal" && (
           <MorningCheck today={tl.date} timezone={today.timezone} onAdd={today.actions.addAppointment} />
         )}
+      {/* The morning pat: once a wake-day after a live "I'm up", while the morning lasts. */}
+      {wake?.event?.date === tl.date &&
+        !wake.event.backfilled &&
+        !today.firstDay &&
+        (cur?.key === "wake" || cur?.key === "focus") && <PatSom key={tl.date} today={tl.date} />}
 
       {showCurrent && !curTracked && (
         // Rule B: a block this person doesn't track has its time, but no check-in to do.

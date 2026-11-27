@@ -477,3 +477,4 @@ Format: date · decision · why · how to change it
   - how the flexible tools get used (as-usual, appointments, stretch, set aside / undo, tracking changes);
   - an optional weekly pulse in the review, "Did 24/7 feel like a chore this week?" (`pulse_forced`, the latest answer per person).
 
+- 2026-11-27 · **No freshness bonus for selling right away** (Minnie asked whether to add one, "ตัดสินใจเองได้เลย"). Produce keeps forever and ripe crops wait in the plot, and that stays. A "sell fresh for more" bonus would be a countdown on the shelf: it turns a missed day into lost coins (the farm's rule A is that being away only pauses), it nudges people to open the app for the shop instead of for their day, and it adds a fourth price factor (quality, weather, season) that the price line would have to explain. Sparkle crops already give a reason to look at the shelf without any pressure.

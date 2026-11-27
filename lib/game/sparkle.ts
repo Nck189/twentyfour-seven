@@ -42,3 +42,27 @@ export function sparkleChance(i: SparkleInput): number {
   const sum = sparkleParts(i).reduce((a, p) => a + p.add, 0);
   return Math.min(SPARKLE.cap, Math.round(sum * 1000) / 1000);
 }
+
+/** The account-wide parts of the chance (game_state on the server). */
+export type SparkleAccount = Pick<SparkleInput, "streak" | "harvests" | "dust" | "sincePity">;
+
+/**
+ * The chance input for one plot, from what it grew through (the same counts the server's
+ * `_plot_harvest` returns: first-10 days, weather days, a rainbow from a Perfect day).
+ */
+export function plotSparkleInput(
+  plot: { record: { first10Days: number; weatherDays?: number }; mutations: readonly string[] },
+  account: SparkleAccount,
+): SparkleInput {
+  return {
+    ...account,
+    first10Days: plot.record.first10Days,
+    weatherDays: plot.record.weatherDays ?? 0,
+    perfect: plot.mutations.includes("rainbow"),
+  };
+}
+
+/** Harvests left until the sure one (the pity), counting the next harvest. */
+export function sparklePityLeft(sincePity: number): number {
+  return Math.max(1, SPARKLE.pity - sincePity);
+}

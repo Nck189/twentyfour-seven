@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SPARKLE } from "@/content/game";
-import { sparkleChance, sparkleParts, type SparkleInput } from "@/lib/game/sparkle";
+import {
+  plotSparkleInput,
+  sparkleChance,
+  sparkleParts,
+  sparklePityLeft,
+  type SparkleInput,
+} from "@/lib/game/sparkle";
+import { stockOf } from "@/lib/game/factory";
 
 const none: SparkleInput = {
   first10Days: 0,
@@ -50,5 +57,36 @@ describe("sparkle crops at the market", () => {
     expect(sellPrice("sparkle:radish:gold:150", 1)).toBe(3 * sellPrice("crop:radish:gold:150", 1)!);
     expect(parseItem("sparkle:radish")).toBeNull();
     expect(parseItem("sparkle:nope:gold:100")).toBeNull();
+  });
+});
+
+describe("sparkle chance for one plot", () => {
+  const account = { streak: 9, harvests: 50, sincePity: 3, dust: false };
+  it("reads first-10 days, weather days and a rainbow from what the plot grew through", () => {
+    const i = plotSparkleInput(
+      { record: { first10Days: 2, weatherDays: 3 }, mutations: ["dew", "rainbow"] },
+      account,
+    );
+    expect(i).toEqual({ ...account, first10Days: 2, weatherDays: 3, perfect: true });
+    // 2 + 2 + 1.5 + 2 + 1 (streak 9) + 1 (50 harvests) = 9.5%
+    expect(sparkleChance(i)).toBe(0.095);
+  });
+  it("treats a record from before weather days as none", () => {
+    expect(plotSparkleInput({ record: { first10Days: 0 }, mutations: [] }, account).weatherDays).toBe(0);
+  });
+  it("counts the harvests left until the sure one", () => {
+    expect(sparklePityLeft(0)).toBe(SPARKLE.pity);
+    expect(sparklePityLeft(SPARKLE.pity - 1)).toBe(1);
+    expect(sparklePityLeft(SPARKLE.pity + 5)).toBe(1);
+  });
+});
+
+describe("sparkle crops are kept out of the factory", () => {
+  it("never counts a sparkle crop as a recipe input", () => {
+    const stock = [
+      { item_id: "sparkle:radish:normal:100", qty: 2 },
+      { item_id: "crop:radish:gold:100", qty: 1 },
+    ];
+    expect(stockOf({ crop: "radish", qty: 1 }, stock)).toBe(1);
   });
 });

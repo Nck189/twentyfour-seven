@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Coin } from "@/components/art/Coin";
 import { TicketArt } from "@/components/art/Ticket";
 import { CropArt } from "@/components/art/farm/CropArt";
+import { SparkleIcon, SparkleOverlay } from "@/components/art/farm/SparkleArt";
 import { ProduceArt } from "@/components/art/farm/Animals";
 import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/Segmented";
@@ -240,8 +241,54 @@ function MarketTab({ s, busy, run, m }: TabProps) {
       .filter((x) => x.item === `crop:${crop}` || x.item.startsWith(`crop:${crop}:`))
       .reduce((a, x) => a + x.qty, 0);
   const so = m.season?.order ?? null;
+  const ts = useTranslations("shop.sparkle");
+  const tsp = useTranslations("farm.sparkle");
+  const sparkles = s.shelf.filter((x) => x.item.startsWith("sparkle:")).reduce((a, x) => a + x.qty, 0);
+  const mo = s.sparkle_order ?? null;
   return (
     <>
+      {mo && (
+        <section
+          aria-label={ts("merchantTitle")}
+          className="flex flex-col gap-2 rounded-2xl bg-warn-soft p-3"
+        >
+          <h3 className="text-sm font-bold">{ts("merchantTitle")}</h3>
+          <p className="text-xs text-muted">{ts("merchantHint")}</p>
+          <ul className="flex flex-col gap-2">
+            <Row
+              label={ts("merchantOrder")}
+              top={
+                <>
+                  <SparkleIcon className="h-11 w-11 shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold break-words">{ts("merchantOrder")}</span>
+                    <span className="text-xs text-muted">{t("orderHave", { n: sparkles })}</span>
+                  </span>
+                </>
+              }
+              actions={
+                mo.done ? (
+                  <span className="text-sm font-bold text-primary">{t("delivered")}</span>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    disabled={sparkles < 1 || busy !== null}
+                    onClick={() =>
+                      void run(
+                        "order-sparkle",
+                        () => m.deliverSparkle(),
+                        (r) => ({ text: t("paidDelivered", { n: earned(r) }), coins: earned(r) }),
+                      )
+                    }
+                  >
+                    {t("deliver", { coins: mo.coins })}
+                  </Button>
+                )
+              }
+            />
+          </ul>
+        </section>
+      )}
       {so && (
         <section
           aria-label={t("season.marketTitle", { crop: crops(so.crop) })}
@@ -337,7 +384,9 @@ function MarketTab({ s, busy, run, m }: TabProps) {
             if (!it) return null;
             const name =
               it.kind === "crop"
-                ? crops(it.cropId)
+                ? it.sparkle
+                  ? tsp("name", { crop: crops(it.cropId) })
+                  : crops(it.cropId)
                 : it.kind === "product"
                   ? products(it.id)
                   : produce(it.id);
@@ -350,7 +399,10 @@ function MarketTab({ s, busy, run, m }: TabProps) {
                 top={
                   <>
                     {it.kind === "crop" ? (
-                      <CropArt cropId={it.cropId} stage={3} status="ready" className="h-11 w-11 shrink-0" />
+                      <span className="relative h-11 w-11 shrink-0">
+                        <CropArt cropId={it.cropId} stage={3} status="ready" className="h-11 w-11" />
+                        {it.sparkle && <SparkleOverlay className="absolute inset-0 h-11 w-11" />}
+                      </span>
                     ) : it.kind === "product" ? (
                       <ProductArt id={it.id} className="h-11 w-11 shrink-0" />
                     ) : (

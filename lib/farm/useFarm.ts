@@ -47,7 +47,21 @@ export type FarmData = {
   house: number;
   /** Market stall level: the harvest pop's price includes its bonus. */
   stall: number;
+  /** What the sparkle chance needs from game_state (null before the sparkle migration). */
+  sparkle: SparkleState | null;
 };
+
+/** The account-wide parts of the sparkle chance, plus the sparkle dex (crop → sparkles found). */
+export type SparkleState = {
+  streak: number;
+  harvests: number;
+  sincePity: number;
+  dust: boolean;
+  dex: Partial<Record<CropId, number>>;
+};
+
+/** What a harvest gave: the stored item, and whether it sparkled (and was a new kind). */
+export type HarvestResult = { item: string; sparkle: boolean; firstKind: boolean };
 
 /**
  * The farm (SPEC §8): plantings from `plots`, everything else computed by lib/game from the
@@ -55,6 +69,27 @@ export type FarmData = {
  */
 const levelOf = (rows: unknown, track: string): number =>
   ((rows as { track: string; level: number }[] | null) ?? []).find((r) => r.track === track)?.level ?? 0;
+
+function sparkleState(game: unknown, dex: unknown): SparkleState | null {
+  const g = game as {
+    streak?: number;
+    harvests?: number;
+    sparkle_since?: number;
+    sparkle_dust?: boolean;
+  } | null;
+  if (!g || g.harvests === undefined || dex === null) return null;
+  return {
+    streak: g.streak ?? 0,
+    harvests: g.harvests,
+    sincePity: g.sparkle_since ?? 0,
+    dust: g.sparkle_dust === true,
+    dex: Object.fromEntries(
+      ((dex ?? []) as { crop_id: string; count: number }[])
+        .filter((d) => isCropId(d.crop_id))
+        .map((d) => [d.crop_id, d.count]),
+    ),
+  };
+}
 
 /**
  * `delayMs`: a secondary reader waits this long so the page's own requests go first; `null` waits
@@ -95,7 +130,7 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
       );
       const oldest = plantings.reduce((m, p) => (p.plantedOn < m ? p.plantedOn : m), today);
       const from = [addDays(oldest, -1), addDays(today, -FARM_HISTORY_DAYS)].sort().at(-1)!;
-      const [logs, plans, wakes, nights, ex, game, decorRows, houseRow] = await Promise.all([
+      const [logs, plans, wakes, nights, ex, game, decorRows, houseRow, dexRows] = await Promise.all([
         client.from("block_logs").select("*").gte("date", from),
         client.from("day_plans").select("date, mode, late_night").gte("date", from),
         client.from("wake_events").select("date, in_window, backfilled").gte("date", from),
@@ -104,7 +139,14 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
           .from("exercise_logs")
           .select("at")
           .gte("at", `${addDays(from, -1)}T00:00:00Z`),
-        client.from("game_state").select("coins").maybeSingle(),
+        client
+          .from("game_state")
+          .select("coins, streak, harvests, sparkle_since, sparkle_dust")
+          .maybeSingle()
+          .then(async (r) =>
+            // Before the sparkle migration there are no sparkle columns: coins only, no sparkle line.
+            r.error?.code === "42703" ? await client.from("game_state").select("coins").maybeSingle() : r,
+          ),
         client
           .from("decor")
           .select("id, item_id, spot")
@@ -117,6 +159,8 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
           ),
         // Optional: before the economy migration there's no table; the farm shows without a house.
         client.from("upgrades").select("track, level"),
+        // Optional too: no sparkle dex before the sparkle migration.
+        client.from("sparkle_dex").select("crop_id, count"),
       ]);
       const err =
         logs.error ?? plans.error ?? wakes.error ?? nights.error ?? ex.error ?? game.error ?? decorRows.error;
@@ -158,6 +202,7 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
           today,
           house: levelOf(houseRow.data, "house"),
           stall: levelOf(houseRow.data, "stall"),
+          sparkle: sparkleState(game.data, dexRows.error ? null : dexRows.data),
         },
       };
     };
@@ -218,14 +263,18 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
   );
 
   const harvest = useCallback(
-    /** The produce item the server stored (its quality and weather), or null on failure. */
-    async (slot: BlockKey): Promise<string | null> => {
+    /** What the server stored (quality, weather, sparkle), or null on failure. */
+    async (slot: BlockKey): Promise<HarvestResult | null> => {
       const { data, error } = await client.rpc("harvest_plot", { p_slot: slot });
       if (error) return null;
       setReload((r) => r + 1);
       notifyWalletChange();
-      const r = data as { item?: string; crop: string };
-      return r.item ?? `crop:${r.crop}`; // before the economy migration: no item in the reply
+      const r = data as { item?: string; crop: string; sparkle?: boolean; first_kind?: boolean };
+      return {
+        item: r.item ?? `crop:${r.crop}`, // before the economy migration: no item in the reply
+        sparkle: r.sparkle === true,
+        firstKind: r.first_kind === true,
+      };
     },
     [client],
   );

@@ -3,9 +3,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { CropArt } from "@/components/art/farm/CropArt";
+import { SparkleOverlay } from "@/components/art/farm/SparkleArt";
 import { Sheet } from "@/components/today/BlockSheet";
 import { Button } from "@/components/ui/Button";
-import { GACHA_CROP_IDS, type CropId } from "@/content/crops";
+import { CROP_IDS, GACHA_CROP_IDS, type CropId } from "@/content/crops";
+import { SPARKLE } from "@/content/game";
 import { PLANTING_DAYS } from "@/content/seasonal";
 import { cropCalendar } from "@/lib/game/seasonal";
 import { STAR_UP_COST } from "@/content/gacha";
@@ -21,9 +23,12 @@ export function SeedDexSheet({
   state,
   starUp,
   today,
+  sparkleDex,
   onClose,
 }: {
   state: GachaState;
+  /** Sparkle crops found (crop → how many); null before the sparkle migration (hidden). */
+  sparkleDex?: Partial<Record<CropId, number>> | null;
   starUp: (crop: CropId) => Promise<boolean>;
   /** The user's wake-day (YYYY-MM-DD) for the crop calendar; without it the calendar is hidden. */
   today?: string;
@@ -118,8 +123,46 @@ export function SeedDexSheet({
           )}
         </div>
       )}
+      {sparkleDex && <SparkleDex dex={sparkleDex} />}
       {today && <CropCalendar today={today} />}
     </Sheet>
+  );
+}
+
+/** The sparkle dex (Minnie OK 2026-11-27): every crop kind found sparkling, any crop at all. */
+function SparkleDex({ dex }: { dex: Partial<Record<CropId, number>> }) {
+  const t = useTranslations("farm.sparkle");
+  const crops = useTranslations("crops");
+  const found = CROP_IDS.filter((id) => (dex[id] ?? 0) > 0);
+  return (
+    <section aria-label={t("dexTitle")} className="mt-5">
+      <h3 className="font-extrabold">{t("dexTitle")}</h3>
+      <p className="mb-2 text-sm text-muted">{t("dexHint", { n: SPARKLE.firstOfKindCoins })}</p>
+      {found.length === 0 ? (
+        <p className="text-sm text-muted">{t("dexNone")}</p>
+      ) : (
+        <ul className="grid grid-cols-4 gap-2">
+          {found.map((id) => (
+            <li
+              key={id}
+              aria-label={`${t("name", { crop: crops(id) })}: ${t("dexMark", { n: dex[id] ?? 0 })}`}
+              className="flex min-h-11 flex-col items-center rounded-xl bg-surface-2 p-1"
+            >
+              <span className="relative h-12 w-12">
+                <CropArt cropId={id} stage={3} status="ready" className="h-12 w-12" />
+                <SparkleOverlay className="absolute inset-0 h-12 w-12" />
+              </span>
+              <span className="w-full truncate text-center text-[11px] font-bold" aria-hidden="true">
+                {crops(id)}
+              </span>
+              <span className="text-[11px] text-muted" aria-hidden="true">
+                ×{dex[id]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { BLOCK_KEYS, type BlockKey } from "@/content/blocks";
 import type { CropId } from "@/content/crops";
-import { buildDayFacts, simulatePlot, type DayMode, type LogRow } from "@/lib/game";
+import {
+  buildDayFacts,
+  plotSparkleInput,
+  simulatePlot,
+  sparkleChance,
+  type DayMode,
+  type LogRow,
+} from "@/lib/game";
 import { addDays, zonedInstant } from "@/lib/time";
 import { admin, newUser } from "./helpers";
 
@@ -139,14 +146,29 @@ async function scenario(seed: number) {
         })),
       }),
     );
+  const gs = (
+    await admin()
+      .from("game_state")
+      .select("streak, harvests, sparkle_since, sparkle_dust")
+      .eq("user_id", u.id)
+      .single()
+  ).data as { streak: number; harvests: number; sparkle_since: number; sparkle_dust: boolean };
+  const chance = sparkleChance(
+    plotSparkleInput(view, {
+      streak: gs.streak,
+      harvests: gs.harvests,
+      sincePity: gs.sparkle_since,
+      dust: gs.sparkle_dust,
+    }),
+  );
   const res = await u.client.rpc("harvest_plot", { p_slot: slot });
-  return { view, res, slot, cropId, star };
+  return { view, res, slot, cropId, star, chance };
 }
 
 describe("server harvest = lib/game simulatePlot (random weeks)", () => {
   for (const seed of Array.from({ length: 40 }, (_, i) => i + 1)) {
     it(`seed ${seed}`, async () => {
-      const { view, res, slot, cropId, star } = await scenario(seed);
+      const { view, res, slot, cropId, star, chance } = await scenario(seed);
       const ctx = JSON.stringify({
         slot,
         cropId,
@@ -159,6 +181,8 @@ describe("server harvest = lib/game simulatePlot (random weeks)", () => {
         expect(res.error, ctx).toBeNull();
         expect(res.data.quality, ctx).toBe(view.quality);
         expect(Number(res.data.mult), ctx).toBeCloseTo(view.multiplier, 6);
+        // The sparkle chance the plot sheet shows is the one the server rolled against.
+        expect(Number(res.data.chance), ctx).toBeCloseTo(chance, 6);
       } else {
         expect(res.error?.code, ctx).toBe("22023");
       }

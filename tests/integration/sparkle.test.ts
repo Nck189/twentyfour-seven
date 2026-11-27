@@ -98,16 +98,14 @@ describe("sparkle crops (server)", () => {
     expect((await u.client.rpc("pat_som")).error?.message).toBe("press I'm up first");
     const today: string = (await u.client.rpc("settle_days")).data.today;
     const at = zonedInstant(today, 7 * 60, TZ).toISOString();
-    await admin()
-      .from("wake_events")
-      .insert({
-        user_id: u.id,
-        date: today,
-        target_wake: at,
-        pressed_at: at,
-        in_window: true,
-        backfilled: false,
-      });
+    await admin().from("wake_events").insert({
+      user_id: u.id,
+      date: today,
+      target_wake: at,
+      pressed_at: at,
+      in_window: true,
+      backfilled: false,
+    });
     const before = await gs(u);
     const r = await u.client.rpc("pat_som");
     expect(r.error).toBeNull();
