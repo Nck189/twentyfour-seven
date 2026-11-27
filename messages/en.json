@@ -68,7 +68,7 @@
       "notStarted": "Not started",
       "inProgress": "In progress",
       "done": "Done",
-      "missed": "Missed",
+      "missed": "Not done",
       "backfilled": "Backfilled",
       "upcoming": "Upcoming",
       "setAside": "Not today"
@@ -465,10 +465,10 @@
       "more": "More done"
     },
     "pareto": {
-      "title": "Why blocks got missed",
+      "title": "What got in the way",
       "top": "Top reason: {reason} ({pct})",
-      "aria": "Miss reasons, most common first. Top: {reason} at {pct}",
-      "none": "No missed blocks with a reason. Nice.",
+      "aria": "What got in the way, most common first. Top: {reason} at {pct}",
+      "none": "Nothing tagged as getting in the way. Nice.",
       "times": "{n, plural, one {# time} other {# times}}"
     },
     "place": {
@@ -502,7 +502,7 @@
       "title": "Last 7 days",
       "best": "Going well",
       "worst": "Needs love",
-      "reason": "Missed most because"
+      "reason": "Most often in the way"
     },
     "coffee": {
       "title": "Coffee, tea and bedtime",
@@ -530,6 +530,13 @@
       "perfect": "{n} perfect days",
       "streak": "{n}-day streak",
       "best": "Best block: {block}"
+    },
+    "pulse": {
+      "title": "Did 24/7 feel like a chore this week?",
+      "never": "Not at all",
+      "bit": "A little",
+      "often": "Often",
+      "thanks": "Thanks. It helps make 24/7 easier."
     }
   },
   "more": {
@@ -1063,7 +1070,7 @@
       "minimum": "Kept the streak",
       "frozen": "Saved by a scarecrow",
       "paused": "Vacation / Sick",
-      "missed": "Missed",
+      "missed": "Not counted",
       "none": "Before you started",
       "notYet": "Not over yet"
     },
@@ -1672,6 +1679,30 @@
       "isUnlimited": "Your link has no limit",
       "saved": "Saved.",
       "failed": "Couldn't save. Try again."
+    },
+    "funnel": {
+      "title": "Pilot health",
+      "hint": "Last {days} days: {people} people, {n} active person-days. Shares under 5 days show —.",
+      "what": "What",
+      "share": "Share",
+      "days": "Days",
+      "wake": "I'm up on time",
+      "night": "Night ritual",
+      "either": "At least one anchor (the farm is safe)",
+      "block": "{block} checked in (days tracked)",
+      "tools": "Flexible tools",
+      "untracked": "People tracking fewer blocks: {n}",
+      "event": {
+        "plan_as_usual": "Tomorrow as usual: {n}",
+        "appointment_added": "Appointments added: {n}",
+        "block_extended": "Blocks stretched: {n}",
+        "block_set_aside": "Blocks set aside: {n}",
+        "block_set_aside_undone": "Set-asides undone: {n}",
+        "block_tracked_set": "Tracking changes: {n}"
+      },
+      "pulse": "Felt like a chore? (weekly review, latest answer per person)",
+      "pulseFew": "Not enough answers yet ({n}).",
+      "pulseCounts": "Not at all {never} · A little {bit} · Often {often}"
     }
   },
   "landing": {

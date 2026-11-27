@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { loadInviteAdmin, loadRetention } from "@/lib/stats/retentionServer";
+import { loadFunnel, loadInviteAdmin, loadRetention } from "@/lib/stats/retentionServer";
+import { FunnelTable } from "./FunnelTable";
 import { InviteAdmin } from "./InviteAdmin";
 import { RetentionTable } from "./RetentionTable";
 
@@ -18,11 +19,16 @@ export default function Page() {
 
 async function Retention() {
   await connection();
-  const [r, inv] = await Promise.all([loadRetention(new Date()), loadInviteAdmin()]);
+  const [r, inv, funnel] = await Promise.all([
+    loadRetention(new Date()),
+    loadInviteAdmin(),
+    loadFunnel(new Date()),
+  ]);
   if (!r) notFound();
   return (
     <>
       <RetentionTable cohorts={r.cohorts} users={r.users} />
+      {funnel && <FunnelTable f={funnel} days={14} />}
       {inv && <InviteAdmin on={inv.on} unlimited={inv.unlimited} />}
     </>
   );

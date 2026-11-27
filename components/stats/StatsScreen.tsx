@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ForcedPulse } from "./ForcedPulse";
 import { EstimateCard } from "./EstimateCard";
 import { WeekShare } from "./WeekShare";
 import { COFFEE_MIN_DAYS } from "@/lib/game/cafe";
@@ -208,6 +209,7 @@ function WeeklyReview({
           )}
         </>
       )}
+      <ForcedPulse week={week} />
     </Card>
   );
 }

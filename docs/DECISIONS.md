@@ -463,4 +463,17 @@ Format: date · decision · why · how to change it
   - **Goal gradient:** after a 3-day streak, Today offers to track the next untracked block in day order ("Not now" hides it 14 days on this device).
   - **Accepted:** the setting is current, not dated. Untracking a block in the evening changes today's Day score at settlement (at most the +1 Perfect-day ticket, and a minimum day is still needed). Dating it would need a history table; not worth it for the pilot.
 - 2026-11-27 · **Rule C: adjust the current block** (folded under "Adjust this block" so Today stays calm). +15 / +30 min stretches the block for today (a per-day `duration_min` override, like Plan's; the engine shortens what comes after, Free first). "Not today" before the block starts sets it aside as planned (`planned_deviation`, the existing set-aside path, event reason `skipped`). Once started, only stretching is offered. Wake and Down Time have no Adjust (their anchors are fixed points).
+- 2026-11-27 · **G: plan tomorrow in about 10 seconds** (Minnie: too tired to plan at night, rarely enters appointments or checklists). My calls:
+  - **The ritual's plan step is one question:** "Is tomorrow a usual day? You'd be up at {time}." Doing nothing keeps the usual plan, and "Yes, a usual day" is one tap (`plan_as_usual`). The full day editor (bedtime push, kind of day, checklists) is folded under "Edit details".
+  - **Appointments in one line, the moment they come up:** `parseQuickAdd` reads Thai and English. Thai clock words: บ่าย N, N ทุ่ม, ตี N, N โมงเช้า/เย็น, เที่ยง; a bare "N โมง" means 1–6 in the afternoon and 7–12 as said, the everyday reading. Also am/pm, 24 h, ranges, day words, weekdays (next/หน้า = strictly after today), d/m (Thai order) and month names. A live preview shows what it read before saving. Plan's quick capture uses it when its own reader finds no appointment and a date was written, so "call mom 3pm" stays a task.
+  - **Morning check:** the morning after a night with no Night ritual, right after "I'm up", Today asks once "Anything different today?" ("No, a usual day" / one-line appointment). Never on day 1 or on Vacation/Sick days.
+  - **Checklists:** no change. They already repeat from each block's default ("Use as my default"), so nothing needs writing daily.
+  - **D:** the ritual skips "Close today" when nothing is open and no task needs carrying.
+  - **Later (after the beta):** pull appointments from Google Calendar (an .ics URL fetched server-side).
+- 2026-11-27 · **E: tone.** A block with no check-in reads "Not done" in neutral grey, not red; red stays for real errors. Stats says "What got in the way" instead of "Why blocks got missed"; the streak calendar's missed day reads "Not counted".
+- 2026-11-27 · **F: pilot health on /admin/retention** (counts only; a share over fewer than 5 person-days shows "—"). It covers the last 14 days:
+  - anchors: on-time "I'm up", Night ritual, at least one of the two;
+  - each block's live check-ins, out of the days it was tracked;
+  - how the flexible tools get used (as-usual, appointments, stretch, set aside / undo, tracking changes);
+  - an optional weekly pulse in the review, "Did 24/7 feel like a chore this week?" (`pulse_forced`, the latest answer per person).
 

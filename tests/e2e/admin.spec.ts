@@ -13,6 +13,9 @@ test("G3 the admin sees sign-up cohorts; anyone else gets not-found", async ({ p
   await expect(page.getByRole("heading", { level: 1, name: "Retention" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Retention" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Day 7" })).toBeVisible();
+  // F: pilot health (counts only).
+  await expect(page.getByRole("region", { name: "Pilot health" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Pilot health" })).toContainText("I'm up on time");
   await expectNoSeriousA11y(page);
 
   const ctx = await browser.newContext();
