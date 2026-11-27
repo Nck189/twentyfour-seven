@@ -2,12 +2,15 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useBlockText } from "@/components/today/useBlockText";
-import { DAY_ORDER } from "@/content/blocks";
-import type { Funnel, Share } from "@/lib/stats/funnel";
+import type { BlockKey } from "@/content/blocks";
+import { MIN_PEOPLE, type Funnel, type Share } from "@/lib/stats/funnel";
+
+const CHECK_IN_BLOCKS: BlockKey[] = ["focus", "work", "gradation", "free", "sleep"];
 
 /**
- * F (Minnie OK 2026-11-27): pilot health. Shares of active person-days (counts only; "—" under
- * 5 days so no one can be singled out), the flexible tools' use, and the weekly chore pulse.
+ * F (Minnie OK 2026-11-27): pilot health. Shares of active person-days, how many people used the
+ * flexible tools, and the weekly chore pulse. Counts only; nothing at all under MIN_PEOPLE people,
+ * and "—" for a share under 5 person-days (G7 EF S2).
  */
 export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
   const t = useTranslations("admin.funnel");
@@ -29,7 +32,12 @@ export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
       <h2 id="funnel-title" className="mb-1 text-xl font-extrabold">
         {t("title")}
       </h2>
-      <p className="mb-3 text-sm text-muted">{t("hint", { days, people: f.people, n: f.activeDays })}</p>
+      <p className="mb-3 text-sm text-muted">{t("hint", { days })}</p>
+      {!f.enough && (
+        <p role="status" className="mb-3 rounded-xl bg-surface-2 p-3 text-sm font-bold">
+          {t("tooFew", { min: MIN_PEOPLE })}
+        </p>
+      )}
       <div className="overflow-x-auto rounded-[var(--radius-lg)] bg-surface p-3">
         <table className="w-full text-sm">
           <caption className="sr-only">{t("title")}</caption>
@@ -50,13 +58,14 @@ export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
             {row(t("wake"), f.wake)}
             {row(t("night"), f.night)}
             {row(t("either"), f.either)}
-            {DAY_ORDER.map((b) => row(t("block", { block: text.name(b) }), f.blocks[b]))}
+            {/* Wake and Down Time count through their anchors above, not check-ins (G7 EF S3). */}
+            {CHECK_IN_BLOCKS.map((b) => row(t("block", { block: text.name(b) }), f.blocks[b]))}
           </tbody>
         </table>
       </div>
       <h3 className="mt-4 mb-1 font-bold">{t("tools")}</h3>
       <ul className="text-sm">
-        <li>{t("untracked", { n: f.untrackedPeople })}</li>
+        <li>{t("untracked", { n: f.untrackedPeople ?? "—" })}</li>
         {(
           [
             "plan_as_usual",
@@ -67,7 +76,7 @@ export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
             "block_tracked_set",
           ] as const
         ).map((k) => (
-          <li key={k}>{t(`event.${k}`, { n: f.events[k] ?? 0 })}</li>
+          <li key={k}>{t(`event.${k}`, { n: f.tools[k] ?? "—" })}</li>
         ))}
       </ul>
       <h3 className="mt-4 mb-1 font-bold">{t("pulse")}</h3>
@@ -77,5 +86,14 @@ export function FunnelTable({ f, days }: { f: Funnel; days: number }) {
           : t("pulseCounts", { never: f.pulse.never, bit: f.pulse.bit, often: f.pulse.often })}
       </p>
     </section>
+  );
+}
+
+export function FunnelError() {
+  const t = useTranslations("admin.funnel");
+  return (
+    <p role="alert" className="mx-auto max-w-3xl px-4 pb-6 text-sm font-bold">
+      {t("loadError")}
+    </p>
   );
 }

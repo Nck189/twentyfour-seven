@@ -94,7 +94,7 @@ export const FUNNEL_EVENTS = [
  * F: pilot health over the last `days` finished days (Bangkok dates; close enough for a pilot
  * dashboard), every account. Admin only; else null.
  */
-export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
+export async function loadFunnel(now: Date, days = 14): Promise<Funnel | "error" | null> {
   const { data } = await (await getServerSupabase()).auth.getUser();
   if (!isAdminEmail(data.user?.email)) return null;
   const db = adminClient();
@@ -105,7 +105,8 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
   const last = list.at(-1)!;
   try {
     type Row = Record<string, unknown>;
-    const [logs, wakes, nights, settings, events] = await Promise.all([
+    // Paged in a stable, unique order so no row is skipped or repeated (G7 EF S3).
+    const [logs, wakes, nights, settings, events, modes] = await Promise.all([
       all<Row>((a, b) =>
         db
           .from("block_logs")
@@ -121,6 +122,7 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
           .select("user_id, date, in_window, backfilled")
           .gte("date", from)
           .lte("date", last)
+          .order("user_id")
           .order("date")
           .range(a, b),
       ),
@@ -131,6 +133,7 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
           .eq("reason", "night")
           .gte("ref_date", from)
           .lte("ref_date", last)
+          .order("user_id")
           .order("ref_date")
           .range(a, b),
       ),
@@ -141,7 +144,19 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
           .select("user_id, type, at, payload")
           .in("type", [...FUNNEL_EVENTS, "pulse_forced"])
           .gte("at", `${from}T00:00:00+07:00`)
-          .order("at")
+          .lt("at", `${today}T00:00:00+07:00`)
+          .order("id")
+          .range(a, b),
+      ),
+      all<Row>((a, b) =>
+        db
+          .from("day_plans")
+          .select("user_id, date, mode")
+          .neq("mode", "normal")
+          .gte("date", from)
+          .lte("date", last)
+          .order("user_id")
+          .order("date")
           .range(a, b),
       ),
     ]);
@@ -149,30 +164,32 @@ export async function loadFunnel(now: Date, days = 14): Promise<Funnel | null> {
     const live = (r: Row) =>
       !r.backfilled &&
       !!(r.started_at || r.first10_at || (Array.isArray(r.items_done) && r.items_done.length));
-    const active = new Set<string>([
-      ...logs.map((r) => key(r)),
-      ...wakes.map((r) => key(r)),
-      ...nights.map((r) => key(r, "ref_date")),
-    ]);
-    const counts: Record<string, number> = {};
+    // Active, the farm's way (rule A): a live check-in or an anchor; Vacation/Sick days left out.
+    const paused = new Set(modes.map((r) => key(r)));
+    const wakeOk = new Set(wakes.filter((r) => r.in_window && !r.backfilled).map((r) => key(r)));
+    const nightOk = new Set(nights.map((r) => key(r, "ref_date")));
+    const liveKeys = new Set(logs.filter(live).map((r) => key(r)));
+    const active = new Set([...wakeOk, ...nightOk, ...liveKeys].filter((k) => !paused.has(k)));
+    const users: Record<string, Set<string>> = Object.fromEntries(FUNNEL_EVENTS.map((t) => [t, new Set()]));
     const pulse = new Map<string, Pulse>();
     for (const e of events) {
       if (e.type === "pulse_forced") {
         const a = (e.payload as { answer?: string } | null)?.answer;
         if (PULSE.includes(a as Pulse)) pulse.set(e.user_id as string, a as Pulse);
-      } else counts[e.type as string] = (counts[e.type as string] ?? 0) + 1;
+      } else users[e.type as string]?.add(e.user_id as string);
     }
     return pilotFunnel({
       days: list,
       active,
-      wakeInWindow: new Set(wakes.filter((r) => r.in_window && !r.backfilled).map((r) => key(r))),
-      nightTicket: new Set(nights.map((r) => key(r, "ref_date"))),
+      wakeInWindow: wakeOk,
+      nightTicket: nightOk,
       checkIns: new Set(logs.filter(live).map((r) => `${key(r)}|${r.block as string}`)),
       settings: new Map(settings.map((r) => [r.user_id as string, r.blocks as BlockSetting[]])),
-      events: counts,
+      users,
       pulse: [...pulse.values()],
     });
   } catch {
-    return null;
+    // Say so on the page rather than leaving the section out (G7 EF S3).
+    return "error";
   }
 }

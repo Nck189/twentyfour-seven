@@ -471,7 +471,7 @@ Format: date · decision · why · how to change it
   - **D:** the ritual skips "Close today" when nothing is open and no task needs carrying.
   - **Later (after the beta):** pull appointments from Google Calendar (an .ics URL fetched server-side).
 - 2026-11-27 · **E: tone.** A block with no check-in reads "Not done" in neutral grey, not red; red stays for real errors. Stats says "What got in the way" instead of "Why blocks got missed"; the streak calendar's missed day reads "Not counted".
-- 2026-11-27 · **F: pilot health on /admin/retention** (counts only; a share over fewer than 5 person-days shows "—"). It covers the last 14 days:
+- 2026-11-27 · **F: pilot health on /admin/retention** (counts only). With fewer than 5 *people*, nothing is shown at all: the admin could otherwise subtract their own data and read one friend's rates (G7 EF S2). A block's share also needs 5 people tracking it and 5 person-days. Tools count people who used them, not taps. "Active" uses the farm's rule (a live check-in or an anchor), with Vacation/Sick days left out. It covers the last 14 days:
   - anchors: on-time "I'm up", Night ritual, at least one of the two;
   - each block's live check-ins, out of the days it was tracked;
   - how the flexible tools get used (as-usual, appointments, stretch, set aside / undo, tracking changes);

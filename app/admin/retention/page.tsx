@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadFunnel, loadInviteAdmin, loadRetention } from "@/lib/stats/retentionServer";
-import { FunnelTable } from "./FunnelTable";
+import { FunnelError, FunnelTable } from "./FunnelTable";
 import { InviteAdmin } from "./InviteAdmin";
 import { RetentionTable } from "./RetentionTable";
 
@@ -28,7 +28,7 @@ async function Retention() {
   return (
     <>
       <RetentionTable cohorts={r.cohorts} users={r.users} />
-      {funnel && <FunnelTable f={funnel} days={14} />}
+      {funnel === "error" ? <FunnelError /> : funnel && <FunnelTable f={funnel} days={14} />}
       {inv && <InviteAdmin on={inv.on} unlimited={inv.unlimited} />}
     </>
   );

@@ -1063,7 +1063,7 @@
     "days": "{n, plural, one {# day} other {# days}} in a row",
     "best": "Best: {n}",
     "scarecrows": "{n, plural, =0 {No scarecrows} one {# scarecrow} other {# scarecrows}}",
-    "scarecrowHint": "A scarecrow saves your streak on a missed day. You earn one every 7 days (up to 2).",
+    "scarecrowHint": "A scarecrow saves your streak on a day that doesn't count. You earn one every 7 days (up to 2).",
     "calendar": "Last 5 weeks",
     "kind": {
       "perfect": "Perfect day",
@@ -1155,7 +1155,7 @@
       "first10": "This is the block you're in. Start it, then do its first 10 minutes: the smallest step in.",
       "night": "Before bed, the Night ritual closes today and plans tomorrow. It earns a Night ticket.",
       "exercise": "Log any workout of 10 minutes or more. It feeds your animals, and every 3rd one hatches an egg.",
-      "streak": "Your streak: an \"I'm up\" in your window plus the Night ritual keeps it going. Scarecrows save a missed day.",
+      "streak": "Your streak: an \"I'm up\" in your window plus the Night ritual keeps it going. Scarecrows save a day that doesn't count.",
       "plan": "Plan any day here. Changes you make for one day never touch your usual kind of day.",
       "plots": "Each plot is one block of your day. Do the block and its crop grows; skipping one costs nothing. Weeds only come after 2 days in a row with check-ins but no on-time I'm up and no Night ritual.",
       "capsule": "Tickets come from waking on time and the Night ritual. Spend them here for new seeds."
@@ -1682,27 +1682,29 @@
     },
     "funnel": {
       "title": "Pilot health",
-      "hint": "Last {days} days: {people} people, {n} active person-days. Shares under 5 days show —.",
+      "hint": "The last {days} days, counting only active days (a live check-in or an anchor; Vacation and Sick days left out).",
       "what": "What",
       "share": "Share",
       "days": "Days",
       "wake": "I'm up on time",
       "night": "Night ritual",
-      "either": "At least one anchor (the farm is safe)",
+      "either": "At least one anchor",
       "block": "{block} checked in (days tracked)",
       "tools": "Flexible tools",
       "untracked": "People tracking fewer blocks: {n}",
       "event": {
-        "plan_as_usual": "Tomorrow as usual: {n}",
-        "appointment_added": "Appointments added: {n}",
-        "block_extended": "Blocks stretched: {n}",
-        "block_set_aside": "Blocks set aside: {n}",
-        "block_set_aside_undone": "Set-asides undone: {n}",
-        "block_tracked_set": "Tracking changes: {n}"
+        "plan_as_usual": "Used 'Tomorrow as usual': {n} people",
+        "appointment_added": "Added appointments: {n} people",
+        "block_extended": "Stretched a block: {n} people",
+        "block_set_aside": "Set a block aside: {n} people",
+        "block_set_aside_undone": "Undid a set-aside: {n} people",
+        "block_tracked_set": "Changed tracked blocks: {n} people"
       },
       "pulse": "Felt like a chore? (weekly review, latest answer per person)",
       "pulseFew": "Not enough answers yet ({n}).",
-      "pulseCounts": "Not at all {never} · A little {bit} · Often {often}"
+      "pulseCounts": "Not at all {never} · A little {bit} · Often {often}",
+      "tooFew": "Fewer than {min} people so far: nothing is shown, so no one can be singled out.",
+      "loadError": "Pilot health couldn't load. Reload to try again."
     }
   },
   "landing": {
