@@ -19,5 +19,7 @@ export async function newUser(tag: string): Promise<{ client: SupabaseClient; id
   const client = anon();
   const { error: signErr } = await client.auth.signInWithPassword({ email, password });
   if (signErr) throw signErr;
+  // Harvests never sparkle unless a test sets its own roll (sparkle crops are random).
+  await admin().from("sparkle_test_rolls").upsert({ user_id: data.user.id, roll: 0.9999 });
   return { client, id: data.user.id, email };
 }

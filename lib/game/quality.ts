@@ -8,6 +8,8 @@ export type GrowthRecord = {
   first10Days: number;
   /** Checklist rates (0..1) of the growing days that had a checklist. */
   checklistRates: number[];
+  /** Growing days that picked up weather (any mutation), for the sparkle chance. */
+  weatherDays?: number;
 };
 
 /**

@@ -72,6 +72,19 @@ export async function signIn(
       body: JSON.stringify({ created_at: new Date(Date.now() - 26 * 3_600_000).toISOString() }),
     });
   }
+  // Harvests never sparkle (random) unless a test is about them: they'd change what a harvest shows.
+  if (!IS_PROD_RUN && body.id) {
+    await fetch(`${SB_URL}/rest/v1/sparkle_test_rolls`, {
+      method: "POST",
+      headers: {
+        apikey: SB_SERVICE_KEY,
+        Authorization: `Bearer ${SB_SERVICE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+      },
+      body: JSON.stringify({ user_id: body.id, roll: 0.9999 }),
+    });
+  }
   // First-time tips are off unless a test is about them (they'd add bubbles to every screen).
   if (!tips && !IS_PROD_RUN && body.id) {
     await fetch(`${SB_URL}/rest/v1/profiles?user_id=eq.${body.id}`, {
