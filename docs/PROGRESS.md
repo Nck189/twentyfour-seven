@@ -1,6 +1,14 @@
 # PROGRESS — 24/7
 
-## Now (2026-11-17 Bangkok)
+## Now (2026-11-27 Bangkok)
+- **Before the beta: flexibility batch** (Minnie: "แก้ทั้งหมดเลยก่อนเบต้า"). Each phase passed G7; PRs go one at a time:
+  - ✅ A (farm damage from missed days, not blocks): PR #41 merged.
+  - 🔄 B+C (choose tracked blocks; stretch or set aside the current block): PR #42, CI green. Needs Minnie's `db push` (migration `20261128010000`) from the branch, then "ok merge".
+  - Next: G+D (10-second planning, shorter ritual; no migration), then E+F (tone, pilot health on /admin/retention; no migration).
+- 🔄 **Sparkle crops** (branch `phase-sparkle`, on top of E+F): built and tested locally (unit, integration, E2E); G7 review running. PR after E+F; it has a migration (`20261128020000`).
+- ⏳ **Minnie, after the batch:** re-record the Mac visual baselines (`npm run e2e:update`), then `npm run qc:prod`.
+
+## Earlier (2026-11-17 Bangkok)
 - ✅ **M14 is merged** (PRs #23, #24, #25). Prod DB has every migration through `20261116000000` (Minnie's `migration list`, 2026-11-16). CI is steady: tests leave Today only after it settles (0 WebKit internal errors, about 26 min).
 - 🔄 **Review fixes** (`docs/REVIEW_FIX_PLAN.md`, from `docs/qa/PROJECT-REVIEW-2026-11-16.md`; Minnie: "ที่เหลือเอาตามเหมาะสมเลย"):
   - **Phase A** (shared pictures lead back, new app icon): PR #26, G7 PASS, CI running.
