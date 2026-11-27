@@ -484,7 +484,8 @@ begin
   if gs.pat_on is not distinct from today then
     return jsonb_build_object('already', true);
   end if;
-  dust := random() < 0.3;
+  -- The test hook keeps it repeatable in tests (rolls ≥ 0.3 = coins); real accounts: random().
+  dust := coalesce((select roll from public.sparkle_test_rolls where user_id = uid), random()) < 0.3;
   update public.game_state
   set pat_on = today,
       sparkle_dust = sparkle_dust or dust,

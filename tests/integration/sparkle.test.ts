@@ -107,13 +107,29 @@ describe("sparkle crops (server)", () => {
       backfilled: false,
     });
     const before = await gs(u);
+    // newUser's test roll (0.9999) is a coins day.
     const r = await u.client.rpc("pat_som");
     expect(r.error).toBeNull();
-    const gift = (r.data as { gift: string }).gift;
+    expect(r.data).toMatchObject({ already: false, gift: "coins", coins: 5 });
     const after = await gs(u);
-    if (gift === "dust") expect(after).toMatchObject({ sparkle_dust: true, coins: before.coins });
-    else expect(after).toMatchObject({ sparkle_dust: false, coins: before.coins + 5 });
+    expect(after).toMatchObject({ sparkle_dust: false, coins: before.coins + 5 });
     expect((await u.client.rpc("pat_som")).data).toMatchObject({ already: true });
+    // A dust day (roll < 30%): no coins, and the next harvest gets +2%.
+    const v = await newUser("spk-pat-dust");
+    await admin().from("sparkle_test_rolls").upsert({ user_id: v.id, roll: 0.1 });
+    const vToday: string = (await v.client.rpc("settle_days")).data.today;
+    const vAt = zonedInstant(vToday, 7 * 60, TZ).toISOString();
+    await admin().from("wake_events").insert({
+      user_id: v.id,
+      date: vToday,
+      target_wake: vAt,
+      pressed_at: vAt,
+      in_window: true,
+      backfilled: false,
+    });
+    const vBefore = await gs(v);
+    expect((await v.client.rpc("pat_som")).data).toMatchObject({ gift: "dust", coins: 0 });
+    expect(await gs(v)).toMatchObject({ sparkle_dust: true, coins: vBefore.coins });
     // Clients can't write the counters or the dex.
     await u.client.from("game_state").update({ sparkle_since: 39, harvests: 999 }).eq("user_id", u.id);
     expect((await gs(u)).harvests).toBe(after.harvests);
