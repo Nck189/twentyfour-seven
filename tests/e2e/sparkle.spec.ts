@@ -79,7 +79,8 @@ test("SPK-2 a sparkle harvest: the moment says 3x and the dex coins; the shelf n
     "New in your sparkle dex: +20 coins",
   );
   expect(await rest(`inventory?user_id=eq.${id}&item_id=like.sparkle:*&select=item_id,qty`)).toEqual([
-    { item_id: "sparkle:radish:normal:100", qty: 1 },
+    // Prismatic: its one growing day had its first 10 minutes.
+    { item_id: "sparkle:radish:prismatic:100", qty: 1 },
   ]);
   expect(((await rest(`game_state?user_id=eq.${id}&select=coins`)) as { coins: number }[])[0]!.coins).toBe(
     coins + 20,
