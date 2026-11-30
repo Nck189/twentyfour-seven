@@ -76,11 +76,13 @@ test("SPK-2 a sparkle harvest: the moment says 3x and the dex coins; the shelf n
   await page.getByRole("button", { name: "Focus: Radish, ready to harvest" }).click();
   await page.getByRole("dialog", { name: "Focus" }).getByRole("button", { name: "Harvest" }).click();
   // With motion off the sparkle moment still shows, standing still.
-  await expect(page.getByText("Sparkle Radish!")).toBeVisible();
+  await expect(page.getByText("Sparkle Radish!", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Sells for \d+ coins at the market \(3×\)$/)).toBeVisible();
-  await expect(
-    page.getByRole("status").filter({ hasText: "New in your sparkle dex: +20 coins" }),
-  ).toBeVisible();
+  await expect(page.getByText("New in your sparkle dex: +20 coins", { exact: true })).toBeVisible();
+  // Screen readers hear the whole moment (the visible lines sit inside the Close button, G7 S4-9).
+  await expect(page.getByRole("status").filter({ hasText: "Sparkle Radish!" })).toContainText(
+    "New in your sparkle dex: +20 coins",
+  );
   expect(await rest(`inventory?user_id=eq.${id}&item_id=like.sparkle:*&select=item_id,qty`)).toEqual([
     // Prismatic: its one growing day had its first 10 minutes.
     { item_id: "sparkle:radish:prismatic:100", qty: 1 },
