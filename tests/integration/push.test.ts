@@ -300,4 +300,85 @@ describe("push notifications (server)", () => {
       (await u.client.from("profiles").update({ push_quiet_start: "25:00" }).eq("user_id", u.id)).error,
     ).not.toBeNull();
   });
+
+  it("Block Clock: Today replaces one wake-day at a time, so tomorrow's server plan stays", async () => {
+    const u = await newUser("push-days");
+    const d1 = "2026-12-01";
+    const d2 = "2026-12-02";
+    // The server's nightly plan for tomorrow (service role only).
+    const tomorrow = [item(`block_start:${d2}:focus`, "block_start", inMin(20 * 60), d2, "focus")];
+    expect(
+      (await u.client.rpc("set_push_schedule_for", { p_user: u.id, p_items: tomorrow, p_day: d2 })).error,
+    ).not.toBeNull(); // not callable by a person
+    expect(
+      (await admin().rpc("set_push_schedule_for", { p_user: u.id, p_items: tomorrow, p_day: d2 })).data,
+    ).toBe(1);
+    // Today re-plans today: tomorrow's reminder is still there.
+    const today = [
+      item(`ending:${d1}:focus`, "ending", inMin(30), d1, "focus"),
+      item(`wake:${d2}`, "wake", inMin(10 * 60), d2),
+    ];
+    expect((await u.client.rpc("set_push_schedule", { p_items: today, p_day: d1 })).data).toBe(2);
+    const refs = async () =>
+      ((await u.client.from("push_schedule").select("ref")).data ?? []).map((r) => r.ref).sort();
+    expect(await refs()).toEqual([`block_start:${d2}:focus`, `ending:${d1}:focus`, `wake:${d2}`]);
+    // An older app (no day): it replaces the day of its block reminders, not tomorrow's.
+    expect((await u.client.rpc("set_push_schedule", { p_items: today.slice(0, 1) })).data).toBe(1);
+    expect(await refs()).toEqual([`block_start:${d2}:focus`, `ending:${d1}:focus`, `wake:${d2}`]);
+  });
+
+  it("Block Clock: the mode, a block set aside or finished, and a Vacation day are checked when sending", async () => {
+    const u = await newUser("push-mode");
+    await u.client.rpc("save_push_subscription", sub(`mode-${u.id}`));
+    const day = "2026-11-12";
+    const rows = [
+      ["block_start:d:focus", "block_start", "focus"],
+      ["block_start:d:free", "block_start", "free"],
+      ["ending:d:work", "ending", "work"],
+      ["ending:d:free", "ending", "free"],
+      ["halfway:d:work", "halfway", "work"],
+      ["first10:d:gradation", "first10", "gradation"],
+    ].map(([ref, kind, block]) => ({
+      user_id: u.id,
+      ref,
+      kind,
+      day,
+      block,
+      fire_at: inMin(-2),
+      title: "t",
+      body: "",
+    }));
+    expect((await admin().from("push_schedule").insert(rows)).error).toBeNull();
+    const mine = async () =>
+      (await due())
+        .filter((r) => r.user_id === u.id)
+        .map((r) => r.ref)
+        .sort();
+    // Balanced (default): no Free, no halfway.
+    expect(await mine()).toEqual(["block_start:d:focus", "ending:d:work", "first10:d:gradation"]);
+    await admin().from("profiles").update({ push_mode: "full" }).eq("user_id", u.id);
+    expect(await mine()).toHaveLength(6);
+    await admin().from("profiles").update({ push_mode: "calm" }).eq("user_id", u.id);
+    expect(await mine()).toEqual(["block_start:d:focus"]);
+    // Full again; Work finished and Gradation set aside ("Not today"): theirs are moot.
+    await admin().from("profiles").update({ push_mode: "full" }).eq("user_id", u.id);
+    for (const row of [
+      { user_id: u.id, date: day, block: "work", started_at: inMin(-90), closed_at: inMin(-1) },
+      { user_id: u.id, date: day, block: "gradation", planned_deviation: true },
+    ]) {
+      const r = await admin().from("block_logs").insert(row);
+      expect(r.error?.message).toBeUndefined();
+    }
+    expect(await mine()).toEqual(["block_start:d:focus", "block_start:d:free", "ending:d:free"]);
+    // The "time left" switch covers halfway too.
+    await admin().from("profiles").update({ push_ending: false }).eq("user_id", u.id);
+    expect(await mine()).toEqual(["block_start:d:focus", "block_start:d:free"]);
+    // A Vacation day: no block reminders at all.
+    await admin().from("day_plans").upsert({ user_id: u.id, date: day, mode: "vacation" });
+    expect(await mine()).toEqual([]);
+    // A person can't set an unknown mode.
+    expect(
+      (await u.client.from("profiles").update({ push_mode: "loud" }).eq("user_id", u.id)).error,
+    ).not.toBeNull();
+  });
 });

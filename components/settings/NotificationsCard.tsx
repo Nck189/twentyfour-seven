@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { PUSH_KINDS, type PushPrefs } from "@/lib/push/schedule";
+import { Segmented } from "@/components/ui/Segmented";
+import { PUSH_KINDS, PUSH_MODES, type PushMode, type PushPrefs } from "@/lib/push/schedule";
 import { usePush } from "@/lib/push/usePush";
 import { Toggle } from "./SoundCard";
 
@@ -73,6 +74,18 @@ export function NotificationsCard() {
       )}
       {state === "on" && prefs && (
         <>
+          {/* Block Clock (Minnie OK 2026-11-30): how often, Balanced by default. */}
+          <div className="mb-3 flex flex-col gap-2">
+            <p className="font-bold">{t("mode")}</p>
+            <p className="text-sm text-muted">{t("modeHint")}</p>
+            <Segmented<PushMode>
+              label={t("mode")}
+              value={prefs.mode}
+              onChange={(mode) => void update({ ...prefs, mode })}
+              options={PUSH_MODES.map((m) => ({ value: m, label: t(`modes.${m}`) }))}
+            />
+            <p className="text-sm">{t(`modeHints.${prefs.mode}`)}</p>
+          </div>
           {PUSH_KINDS.map((k) => (
             <Toggle
               key={k}

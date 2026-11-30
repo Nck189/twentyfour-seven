@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { planPushes, type PushBlock } from "@/lib/push/schedule";
+import { planItems, type PushT } from "@/lib/push/text";
 import { usePush } from "@/lib/push/usePush";
 import { addDays } from "@/lib/time";
 
@@ -45,23 +46,14 @@ export function PushPlanner({
       now: new Date(),
       mode,
     });
-    const items = plan.map((p) => {
-      const block = p.block ? names(`name.${p.block}`) : "";
-      const first10 = blocks.find((b) => b.key === p.block)?.first10 ?? "";
-      return {
-        ref: p.ref,
-        kind: p.kind,
-        day: p.day,
-        block: p.block,
-        fire_at: p.fireAt.toISOString(),
-        title: t(`title.${p.kind}`, { block }).slice(0, 80),
-        body: (p.kind === "block_start" || p.kind === "first10"
-          ? first10 || t(`body.${p.kind}`)
-          : t(`body.${p.kind}`)
-        ).slice(0, 200),
-      };
+    const items = planItems(plan, {
+      t: t as unknown as PushT,
+      blockName: (k) => names(`name.${k}`),
+      tz: timezone,
+      first10: (k) => blocks.find((b) => b.key === k)?.first10 ?? null,
     });
-    void getSupabase().rpc("set_push_schedule", { p_items: items });
+    // Only this day's reminders are replaced: tomorrow's, planned by the server overnight, stay.
+    void getSupabase().rpc("set_push_schedule", { p_items: items, p_day: day });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the blocks
   }, [state, prefs, day, key, timezone, mode]);
 

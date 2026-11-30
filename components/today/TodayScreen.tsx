@@ -247,6 +247,17 @@ export function TodayScreen() {
         timezone={today.timezone}
         mode={tl.mode}
       />
+      {/* Tomorrow too (Block Clock): a plan changed in tonight's ritual updates its reminders now. */}
+      {today.tomorrow && (
+        <PushPlanner
+          day={today.tomorrow.date}
+          blocks={today.tomorrow.blocks.filter(
+            (b) => !untrackedOn(today.blockSettings, today.tomorrow!.date).includes(b.key),
+          )}
+          timezone={today.timezone}
+          mode={today.tomorrow.mode}
+        />
+      )}
       <ScreenHeader
         title={t("title")}
         subtitle={formatDayMedium(tl.date, locale, today.timezone)}

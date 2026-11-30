@@ -21,6 +21,16 @@ export type Deps = {
 
 export const BATCH = 20;
 
+/**
+ * One notification slot per block (Block Clock): refs are `<kind>:<day>[:<block>]`, so a block's
+ * start, "10 min left" and halfway share a tag and the newest replaces the older one where the
+ * platform supports it (Android); "I'm up" and the Night ritual keep their own.
+ */
+export function tagFor(ref: string): string {
+  const [, day, block] = ref.split(":");
+  return day && block ? `block:${day}:${block}` : ref;
+}
+
 export async function deliver(rows: readonly DueRow[], deps: Deps) {
   let sent = 0;
   let gone = 0;
@@ -31,7 +41,7 @@ export async function deliver(rows: readonly DueRow[], deps: Deps) {
       batch.map((r) =>
         deps.send(
           { endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } },
-          JSON.stringify({ title: r.title, body: r.body, tag: r.ref, url: "/today" }),
+          JSON.stringify({ title: r.title, body: r.body, tag: tagFor(r.ref), url: "/today" }),
         ),
       ),
     );

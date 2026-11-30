@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase, getUserCached } from "@/lib/supabase/client";
-import { DEFAULT_PUSH_PREFS, type PushPrefs } from "./schedule";
+import { DEFAULT_PUSH_PREFS, PUSH_MODES, type PushMode, type PushPrefs } from "./schedule";
 
 /**
  * This device's notification state (M11):
@@ -49,16 +49,25 @@ async function currentState(): Promise<PushState> {
 type ProfilePush = {
   push_block_start: boolean;
   push_first10: boolean;
+  /** Before the Block Clock migration these two are missing: the defaults apply. */
+  push_ending?: boolean;
+  push_mode?: string;
   push_wake: boolean;
   push_night: boolean;
   push_quiet_start: string | null;
   push_quiet_end: string | null;
 };
+const PUSH_COLUMNS =
+  "push_block_start, push_first10, push_wake, push_night, push_quiet_start, push_quiet_end";
 const toPrefs = (p: ProfilePush | null): PushPrefs =>
   p
     ? {
         block_start: p.push_block_start,
         first10: p.push_first10,
+        ending: p.push_ending ?? true,
+        mode: (PUSH_MODES as readonly string[]).includes(p.push_mode ?? "")
+          ? (p.push_mode as PushMode)
+          : "balanced",
         wake: p.push_wake,
         night: p.push_night,
         quietStart: p.push_quiet_start,
@@ -78,8 +87,12 @@ export function usePush() {
         currentState().catch(() => "unsupported" as const),
         client
           .from("profiles")
-          .select("push_block_start, push_first10, push_wake, push_night, push_quiet_start, push_quiet_end")
-          .maybeSingle(),
+          .select(`${PUSH_COLUMNS}, push_ending, push_mode`)
+          .maybeSingle()
+          // Before the Block Clock migration: the old switches only.
+          .then(async (r) =>
+            r.error?.code === "42703" ? await client.from("profiles").select(PUSH_COLUMNS).maybeSingle() : r,
+          ),
       ]);
       if (cancelled) return;
       setState(s);
@@ -141,6 +154,8 @@ export function usePush() {
         .update({
           push_block_start: next.block_start,
           push_first10: next.first10,
+          push_ending: next.ending,
+          push_mode: next.mode,
           push_wake: next.wake,
           push_night: next.night,
           push_quiet_start: next.quietStart,
