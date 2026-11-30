@@ -37,3 +37,15 @@ Nothing here goes into git: the keys live in Supabase function secrets and Verce
 How it works: Today plans the day's reminders in your language and uploads them; every minute the
 sender sends what's due and skips what no longer applies (block already started, "I'm up" already
 pressed, Night ritual done, a switch turned off, quiet hours). Every push shows a notification.
+
+## Block Clock (2026-11-30): two more steps
+
+7. **Redeploy the sender** (a block's notifications now share one slot on Android). From the project folder:
+   ```bash
+   npx supabase functions deploy push-send
+   ```
+8. **The nightly planner** (`/api/push-plan`, runs at 21:00 Bangkok, `vercel.json`) plans today and tomorrow on the server, so notifications come even on days the app isn't opened. It needs two Vercel env vars, both probably set already:
+   - `CRON_SECRET`: Vercel → Settings → Environment Variables. If it isn't there, add any long random string (e.g. from `openssl rand -hex 32`) for Production, then redeploy. Vercel sends it to the cron by itself.
+   - `SUPABASE_SERVICE_ROLE_KEY`: set for M12 sharing.
+
+   Check it once after the next 21:00: Vercel → Logs, filter `/api/push-plan`; it answers `{"ok":true,"users":N,"planned":M,…}`.
