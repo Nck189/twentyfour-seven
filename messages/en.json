@@ -345,7 +345,10 @@
       "patHint": "Som may have a small gift for you.",
       "popValue": "Sells for {n} coins at the market (3×)",
       "hintDust": "Pat Som in the morning: sparkle dust can add +2%."
-    }
+    },
+    "seasonPlantIn": "Plants in {month}",
+    "seasonRegrowsUntil": "Regrows after each harvest until the end of {month}.",
+    "seasonLastHarvest": "Its season is over, so this harvest is its last. Its seed comes back next {month}."
   },
   "crops": {
     "radish": "Radish",

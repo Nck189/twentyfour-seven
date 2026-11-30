@@ -3,7 +3,7 @@
 import { Tip } from "@/components/tips/Tip";
 import Link from "next/link";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CropArt } from "@/components/art/farm/CropArt";
 import { MutationIcon } from "@/components/art/farm/Fx";
@@ -11,7 +11,8 @@ import { PlotArt } from "@/components/art/farm/PlotArt";
 import { Sheet } from "@/components/today/BlockSheet";
 import { Button } from "@/components/ui/Button";
 import type { BlockKey } from "@/content/blocks";
-import { STARTER_CROPS, type CropId } from "@/content/crops";
+import { CROPS, STARTER_CROPS, type CropId } from "@/content/crops";
+import { seasonMonthOf } from "@/content/seasonal";
 import {
   oneMissFromDeath,
   oneMissFromWeeds,
@@ -19,47 +20,71 @@ import {
   type PlotView,
   type SparkleAccount,
 } from "@/lib/game";
+import { inSeasonOn } from "@/lib/game/seasonal";
 import { SparkleLine } from "./SparkleLine";
+
+/** A month's full name in the app's language (1 = January). */
+function useMonthName() {
+  const locale = useLocale();
+  return (m: number) =>
+    new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+      new Date(Date.UTC(2026, m - 1, 1)),
+    );
+}
 
 /** Seed picker: seeds you own (from capsules) first, then the free starter seeds — as pictures. */
 function SeedPicker({
   onPick,
   busy,
   seeds = {},
+  today,
 }: {
   onPick: (crop: CropId) => void;
   busy: boolean;
   seeds?: Partial<Record<CropId, number>>;
+  /** The wake-day: a seasonal seed plants only in its month (STORY-R7). */
+  today?: string;
 }) {
   const t = useTranslations("farm");
   const crops = useTranslations("crops");
+  const monthName = useMonthName();
   const owned = (Object.entries(seeds) as [CropId, number][]).filter(
     ([id, n]) => n > 0 && !STARTER_CROPS.includes(id),
   );
-  const tile = (id: CropId, qty?: number) => (
-    <li key={id}>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => onPick(id)}
-        aria-label={qty ? t("seedOwned", { crop: crops(id), n: qty }) : crops(id)}
-        className="tap relative flex min-h-11 w-full flex-col items-center rounded-xl bg-surface-2 p-1 disabled:opacity-50"
-      >
-        <CropArt cropId={id} stage={3} status="ready" className="h-14 w-14" />
-        <span className="w-full truncate text-center text-xs font-bold" aria-hidden="true">
-          {crops(id)}
-        </span>
-        {qty !== undefined && (
-          <span
-            aria-hidden="true"
-            className="absolute top-1 right-1 rounded-full bg-primary px-1.5 text-[11px] font-bold text-on-primary"
-          >
-            {qty}
+  const tile = (id: CropId, qty?: number) => {
+    const month = seasonMonthOf(id);
+    const waits = today !== undefined && month !== null && !inSeasonOn(id, today);
+    const label = qty ? t("seedOwned", { crop: crops(id), n: qty }) : crops(id);
+    return (
+      <li key={id}>
+        <button
+          type="button"
+          disabled={busy || waits}
+          onClick={() => onPick(id)}
+          aria-label={waits ? `${label}. ${t("seasonPlantIn", { month: monthName(month) })}` : label}
+          className="tap relative flex min-h-11 w-full flex-col items-center rounded-xl bg-surface-2 p-1 disabled:opacity-50"
+        >
+          <CropArt cropId={id} stage={3} status="ready" className="h-14 w-14" />
+          <span className="w-full truncate text-center text-xs font-bold" aria-hidden="true">
+            {crops(id)}
           </span>
-        )}
-      </button>
-    </li>
-  );
+          {waits && (
+            <span className="w-full text-center text-[11px] leading-tight text-muted" aria-hidden="true">
+              {t("seasonPlantIn", { month: monthName(month) })}
+            </span>
+          )}
+          {qty !== undefined && (
+            <span
+              aria-hidden="true"
+              className="absolute top-1 right-1 rounded-full bg-primary px-1.5 text-[11px] font-bold text-on-primary"
+            >
+              {qty}
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
   return (
     <div>
       {owned.length > 0 && (
@@ -85,8 +110,11 @@ export function PlotSheet({
   onClose,
   untracked = false,
   sparkle = null,
+  today,
 }: {
   slot: BlockKey;
+  /** The wake-day (seasonal seeds and seasonal regrowth, STORY-R7). */
+  today?: string;
   /** The account's side of the sparkle chance (null before the sparkle migration: no line). */
   sparkle?: SparkleAccount | null;
   /** This block isn't tracked (rule B): the plot grows on every kept day. */
@@ -101,6 +129,7 @@ export function PlotSheet({
   const t = useTranslations("farm");
   const crops = useTranslations("crops");
   const block = useTranslations("blocks")(`name.${slot}`);
+  const monthName = useMonthName();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [replacing, setReplacing] = useState(false);
@@ -123,7 +152,12 @@ export function PlotSheet({
     return (
       <Sheet title={t("plantTitle", { block })} onClose={onClose}>
         <p className="mb-3 text-muted">{t("plantHint", { block })}</p>
-        <SeedPicker seeds={seeds} busy={busy} onPick={(c) => void act(() => onPlant(c, false))} />
+        <SeedPicker
+          seeds={seeds}
+          today={today}
+          busy={busy}
+          onPick={(c) => void act(() => onPlant(c, false))}
+        />
         {errorLine}
       </Sheet>
     );
@@ -195,6 +229,18 @@ export function PlotSheet({
       {stage !== "dead" && plot.wiltLevel > 0 && (
         <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm">{t("wilt")}</p>
       )}
+      {(() => {
+        const month = seasonMonthOf(plot.cropId);
+        if (stage === "dead" || month === null || !CROPS[plot.cropId].regrow || today === undefined)
+          return null;
+        return (
+          <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
+            {inSeasonOn(plot.cropId, today)
+              ? t("seasonRegrowsUntil", { month: monthName(month) })
+              : t("seasonLastHarvest", { month: monthName(month) })}
+          </p>
+        );
+      })()}
 
       {plot.mutations.length > 0 && stage !== "dead" && (
         <div className="mt-3">
@@ -232,7 +278,12 @@ export function PlotSheet({
         {stage === "dead" && (
           <>
             <p className="mb-2 font-bold">{t("clear")}</p>
-            <SeedPicker seeds={seeds} busy={busy} onPick={(c) => void act(() => onPlant(c, true))} />
+            <SeedPicker
+              seeds={seeds}
+              today={today}
+              busy={busy}
+              onPick={(c) => void act(() => onPlant(c, true))}
+            />
           </>
         )}
         {stage === "growing" &&
@@ -240,7 +291,12 @@ export function PlotSheet({
             <div className="rounded-xl bg-surface-2 p-3">
               <p className="font-bold">{t("replaceTitle", { crop: name })}</p>
               <p className="mb-3 text-sm text-muted">{t("replaceBody")}</p>
-              <SeedPicker seeds={seeds} busy={busy} onPick={(c) => void act(() => onPlant(c, true))} />
+              <SeedPicker
+                seeds={seeds}
+                today={today}
+                busy={busy}
+                onPick={(c) => void act(() => onPlant(c, true))}
+              />
             </div>
           ) : (
             <Button variant="secondary" className="w-full" onClick={() => setReplacing(true)}>

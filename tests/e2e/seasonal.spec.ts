@@ -4,6 +4,7 @@ import { setPrefs, signIn, uniqueEmail } from "../helpers/auth";
 import { gameState, rest, setAllTemplates, userIdFor } from "../helpers/db";
 import { calmBlockClock, leaveAfterSignIn } from "../helpers/day";
 import { IS_PROD_RUN } from "../helpers/env";
+import { CALM_AFTERNOON, fixClock } from "../helpers/clock";
 
 /**
  * Seasonal crops (docs/STORY.md): the Candle Lotus seed in planting season, ×1.5 and the special
@@ -183,4 +184,40 @@ test("CJ-SEASON-3 Snow Strawberry: the year-end cake shows the user's own year i
   await scene.getByRole("button", { name: "Next" }).click();
   await scene.getByRole("button", { name: "Done" }).click();
   await expect(scene).toHaveCount(0);
+});
+
+test("CJ-SEASON-R7 seasonal crops stay seasonal: out of its month the seed waits and the plant's next harvest is its last", async ({
+  page,
+}) => {
+  // The device clock stands on 28 Oct (fixClock): November's Candle Lotus is out of season.
+  await fixClock(page, CALM_AFTERNOON);
+  const id = await setup(page, "season-r7");
+  await setClock(id, "2026-10-28");
+  await rest("inventory", {
+    method: "POST",
+    body: JSON.stringify({ user_id: id, item_id: "seed:candle_lotus", qty: 1 }),
+  });
+  await page.goto("/farm");
+  await page.getByRole("button", { name: "Focus: empty" }).click();
+  const sheet = page.getByRole("dialog", { name: "Plant in Focus" });
+  const lotus = sheet.getByRole("button", { name: /Candle Lotus.*Plants in November/ });
+  await expect(lotus).toBeDisabled();
+  await expect(sheet.getByText("Plants in November")).toBeVisible();
+  await expectNoSeriousA11y(page);
+  await expectTouchTargets(page);
+  await sheet.getByRole("button", { name: "Close" }).click();
+
+  // A Candle Lotus already growing (planted in its season): its next harvest is its last.
+  await rest(`plots?user_id=eq.${id}&slot=eq.work`, {
+    method: "PATCH",
+    body: JSON.stringify({ crop_id: "candle_lotus", planted_on: "2026-10-27", state: "growing" }),
+  });
+  await page.reload();
+  await page.getByRole("button", { name: /^Work: Candle Lotus/ }).click();
+  await expect(
+    page.getByText("Its season is over, so this harvest is its last. Its seed comes back next November."),
+  ).toBeVisible();
+  expect(await rest(`inventory?user_id=eq.${id}&item_id=eq.seed:candle_lotus&select=qty`)).toEqual([
+    { qty: 1 },
+  ]);
 });

@@ -95,3 +95,18 @@ export function cropCalendar(today: string): CalendarSlot[] {
     };
   });
 }
+
+/**
+ * Seasonal crops stay seasonal (STORY-R7, Minnie OK 2026-11-30): a seasonal seed plants only in its
+ * month (any day of it; the shop sells it days 1–14). Every other crop is always in season.
+ * Server: `_in_season` (20261203000000_seasonal_in_season.sql).
+ */
+export function inSeasonOn(crop: string, date: string): boolean {
+  const m = seasonMonthOf(crop);
+  return m === null || parts(date).m === m;
+}
+
+/** A regrowing crop stays after a harvest, except a seasonal one once its month is over. */
+export function regrowsOn(crop: CropId | string, date: string): boolean {
+  return (CROPS[crop as CropId]?.regrow ?? false) && inSeasonOn(crop, date);
+}

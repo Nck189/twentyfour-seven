@@ -115,3 +115,20 @@ describe("seasonal SQL mirrors content/seasonal.ts", () => {
     expect(sql).toContain(`need integer := ${SEASONAL_ORDER_QTY};`);
   });
 });
+
+describe("seasonal crops stay seasonal (STORY-R7)", () => {
+  it("in season only in their month; other crops always", async () => {
+    const { inSeasonOn, regrowsOn } = await import("@/lib/game/seasonal");
+    expect(inSeasonOn("candle_lotus", "2026-11-01")).toBe(true);
+    expect(inSeasonOn("candle_lotus", "2026-11-30")).toBe(true);
+    expect(inSeasonOn("candle_lotus", "2026-12-01")).toBe(false);
+    expect(inSeasonOn("candle_lotus", "2027-11-15")).toBe(true);
+    expect(inSeasonOn("snow_strawberry", "2026-11-30")).toBe(false);
+    expect(inSeasonOn("snow_strawberry", "2026-12-31")).toBe(true);
+    expect(inSeasonOn("tomato", "2026-06-10")).toBe(true);
+    expect(regrowsOn("candle_lotus", "2026-11-20")).toBe(true);
+    expect(regrowsOn("candle_lotus", "2026-12-02")).toBe(false);
+    expect(regrowsOn("tomato", "2026-12-02")).toBe(true);
+    expect(regrowsOn("radish", "2026-11-20")).toBe(false);
+  });
+});

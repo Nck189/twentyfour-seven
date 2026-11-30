@@ -516,6 +516,7 @@ export function FarmView({
           plot={farm.plots[open]}
           untracked={data.untracked.includes(open)}
           sparkle={data.sparkle}
+          today={data.today}
           onClose={() => setOpen(null)}
           seeds={gacha?.state?.seeds}
           onPlant={async (crop, replace) => {
