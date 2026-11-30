@@ -63,12 +63,13 @@ test("G4: the morning after no Night ritual, Today asks once what's different; T
   await page.getByRole("button", { name: /I'm up — out of bed/ }).click();
   const card = page.getByRole("region", { name: "Anything different today?" });
   await expect(card).toBeVisible();
+  // With no date written, a time already gone today means tomorrow (G7 G S3). Read the clock as the
+  // app does, at typing time: read after saving, a run across 15:00 disagreed (local run 15:00).
+  const gone = localParts(new Date(), "Asia/Bangkok").hour >= 15;
   await card.getByRole("textbox").fill("บ่าย 3 หมอฟัน");
   await expect(card.getByText(/15:00 · หมอฟัน/)).toBeVisible();
   await card.getByRole("button", { name: "Add", exact: true }).click();
   await expect(card.getByText(/Added: หมอฟัน/)).toBeVisible();
-  // With no date written, a time already gone today means tomorrow (G7 G S3).
-  const gone = localParts(new Date(), "Asia/Bangkok").hour >= 15;
   await expect.poll(() => apptsOn(id, gone ? addDays(today, 1) : today)).toEqual(["15:00 หมอฟัน"]);
   await card.getByRole("button", { name: "That's all" }).click();
   await expect(card).toBeHidden();

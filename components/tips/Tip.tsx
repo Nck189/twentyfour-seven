@@ -6,6 +6,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { SproutMark } from "@/components/art/AppMark";
 import { ExerciseArt } from "@/components/art/Exercise";
 import { CapsuleMachine } from "@/components/art/farm/Capsule";
+import { MutationIcon, QualityStar } from "@/components/art/farm/Fx";
+import { Art } from "@/components/art/farm/parts";
+import { Coin } from "@/components/art/Coin";
 import { ScarecrowArt, StreakSun } from "@/components/art/Streak";
 import { TicketArt } from "@/components/art/Ticket";
 import type { TipId } from "@/content/tips";
@@ -21,15 +24,34 @@ const ART: Record<TipId, ReactNode> = {
   plan: <SproutMark className="h-10 w-10" />,
   plots: <SproutMark className="h-10 w-10" />,
   capsule: <CapsuleMachine className="h-10 w-10" />,
+  weather: <MutationIcon id="rainbow" className="h-10 w-10" />,
+  quality: (
+    <Art className="h-10 w-10">
+      <QualityStar quality="gold" cx={24} cy={24} r={18} />
+    </Art>
+  ),
+  market: <Coin className="h-9 w-9" />,
+  seeddex: <SproutMark className="h-10 w-10" />,
 };
 
 /**
  * A first-time tip (BUILD_PLAN M10): a small bubble right under the feature it explains, shown
  * once per account, one at a time. "Got it" closes it; "Skip all tips" turns them all off.
  */
-export function Tip({ id, when = true, className = "" }: { id: TipId; when?: boolean; className?: string }) {
+export function Tip({
+  id,
+  when = true,
+  done = false,
+  className = "",
+}: {
+  id: TipId;
+  when?: boolean;
+  /** The action it explains has been done: it closes by itself, for good. */
+  done?: boolean;
+  className?: string;
+}) {
   const t = useTranslations("tips");
-  const { show, dismiss, skipAll } = useTip(id, when);
+  const { show, dismiss } = useTip(id, when, done);
   const reduce = useReducedMotion();
   const skipAnim = usePrefs((s) => s.skipAnimations) || Boolean(reduce);
   const box = useRef<HTMLElement>(null);
@@ -64,13 +86,6 @@ export function Tip({ id, when = true, className = "" }: { id: TipId; when?: boo
         <p className="min-w-0 flex-1 text-sm">{t(`text.${id}`)}</p>
       </div>
       <div className="mt-2 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={skipAll}
-          className="tap min-h-11 rounded-xl px-3 text-sm font-bold text-muted"
-        >
-          {t("skipAll")}
-        </button>
         <button
           type="button"
           onClick={dismiss}

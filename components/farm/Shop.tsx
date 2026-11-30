@@ -1,5 +1,6 @@
 "use client";
 
+import { Tip } from "@/components/tips/Tip";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -241,6 +242,7 @@ function MarketTab({ s, busy, run, m }: TabProps) {
       .filter((x) => x.item === `crop:${crop}` || x.item.startsWith(`crop:${crop}:`))
       .reduce((a, x) => a + x.qty, 0);
   const so = m.season?.order ?? null;
+  const tipMarket = <Tip id="market" className="mx-0" />;
   const ts = useTranslations("shop.sparkle");
   const tsp = useTranslations("farm.sparkle");
   const sparkleRows = s.shelf.filter((x) => x.item.startsWith("sparkle:") && x.qty > 0);
@@ -251,6 +253,7 @@ function MarketTab({ s, busy, run, m }: TabProps) {
   const mo = s.sparkle_order ?? null;
   return (
     <>
+      {tipMarket}
       {mo && (
         <section
           aria-label={ts("merchantTitle")}
