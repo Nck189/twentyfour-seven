@@ -130,5 +130,10 @@ describe("seasonal crops stay seasonal (STORY-R7)", () => {
     expect(regrowsOn("candle_lotus", "2026-12-02")).toBe(false);
     expect(regrowsOn("tomato", "2026-12-02")).toBe(true);
     expect(regrowsOn("radish", "2026-11-20")).toBe(false);
+    // A plant from last year's season doesn't regrow in this year's (G7 SEAS-1).
+    expect(regrowsOn("candle_lotus", "2027-11-10", "2026-11-05")).toBe(false);
+    expect(regrowsOn("candle_lotus", "2027-11-10", "2027-11-02")).toBe(true);
+    expect(regrowsOn("snow_strawberry", "2026-12-31", "2026-12-01")).toBe(true);
+    expect(regrowsOn("tomato", "2027-11-10", "2026-11-05")).toBe(true);
   });
 });

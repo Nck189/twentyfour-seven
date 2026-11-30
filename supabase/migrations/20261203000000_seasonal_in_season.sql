@@ -3,7 +3,8 @@
 -- forever, so "seasonal" meant nothing after the first year. Now:
 --   * a seasonal seed plants only in its month (any day of it; the shop sells it days 1–14);
 --     out of season planting is refused and the seed stays in the inventory for next year;
---   * a seasonal plant regrows only while its month lasts; the harvest after that is its last.
+--   * a seasonal plant regrows only while its month lasts, and only in the season it was planted
+--     in; the harvest after that is its last.
 -- Mirrors lib/game/seasonal inSeasonOn / regrowsOn (tests/integration/seasonal-in-season.test.ts).
 -- The calendar date is _season_day (the user's wake-day, or the service-role test clock).
 
@@ -17,6 +18,22 @@ as $$
   select coalesce(public._season_month(p_crop) = extract(month from p_day)::integer, true)
 $$;
 revoke all on function public._in_season(text, date) from public, anon, authenticated;
+
+-- Does a plant regrow after a harvest on p_day? Its crop regrows, it's in season, and (for a
+-- seasonal crop) its growth started (p_since: planted or last harvested) in this same season: a
+-- plant left ripe until next year's month doesn't start a new season (G7 SEAS-1).
+-- Mirrors lib/game/seasonal regrowsOn.
+create or replace function public._regrows_on(p_crop text, p_since date, p_day date)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select public._crop_regrows(p_crop) and public._in_season(p_crop, p_day)
+         and (public._season_month(p_crop) is null
+              or public._season_year(p_crop, p_since) = public._season_year(p_crop, p_day))
+$$;
+revoke all on function public._regrows_on(text, date, date) from public, anon, authenticated;
 
 
 create or replace function public.plant_seed(p_slot text, p_crop text, p_replace boolean default false)
@@ -106,7 +123,7 @@ begin
     raise exception 'not ripe yet' using errcode = '22023';
   end if;
   -- A seasonal plant regrows only in its month (STORY-R7).
-  regrow := public._crop_regrows(p.crop_id) and public._in_season(p.crop_id, public._season_day(uid));
+  regrow := public._regrows_on(p.crop_id, coalesce(p.harvested_on, p.planted_on), public._season_day(uid));
   if regrow then
     update public.plots set harvested_on = day, state = 'growing' where id = p.id;
   else

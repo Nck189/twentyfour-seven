@@ -106,7 +106,16 @@ export function inSeasonOn(crop: string, date: string): boolean {
   return m === null || parts(date).m === m;
 }
 
-/** A regrowing crop stays after a harvest, except a seasonal one once its month is over. */
-export function regrowsOn(crop: CropId | string, date: string): boolean {
-  return (CROPS[crop as CropId]?.regrow ?? false) && inSeasonOn(crop, date);
+/**
+ * A regrowing crop stays after a harvest, except a seasonal one outside its month, or one whose
+ * growth started (planted or last harvested on `since`) in an earlier season: a plant left ripe
+ * until next year's month doesn't start a new season (G7 SEAS-1). Server: `_regrows_on`.
+ */
+export function regrowsOn(crop: CropId | string, date: string, since?: string): boolean {
+  if (!(CROPS[crop as CropId]?.regrow ?? false) || !inSeasonOn(crop, date)) return false;
+  return (
+    since === undefined ||
+    seasonMonthOf(crop) === null ||
+    seasonYear(crop as CropId, since) === seasonYear(crop as CropId, date)
+  );
 }

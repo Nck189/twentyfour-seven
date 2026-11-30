@@ -122,4 +122,68 @@ describe("seasonal crops stay seasonal (server)", () => {
       crops.forEach((c, i) => expect([c, day, r[i]!.data]).toEqual([c, day, inSeasonOn(c, day)]));
     }
   });
+
+  it("out of season the replace path refuses too: the old crop and the seed both stay", async () => {
+    const u = await newUser("sis-replace");
+    await admin().from("inventory").upsert({ user_id: u.id, item_id: "seed:snow_strawberry", qty: 1 });
+    await clock(u, "2026-11-20");
+    expect((await u.client.rpc("plant_seed", { p_slot: "focus", p_crop: "radish" })).error).toBeNull();
+    const r = await u.client.rpc("plant_seed", {
+      p_slot: "focus",
+      p_crop: "snow_strawberry",
+      p_replace: true,
+    });
+    expect(r.error?.message).toBe("out of season");
+    expect(await seeds(u, "snow_strawberry")).toBe(1);
+    const plot = (
+      await admin().from("plots").select("crop_id").eq("user_id", u.id).eq("slot", "focus").single()
+    ).data;
+    expect(plot?.crop_id).toBe("radish");
+    // In December, Snow Strawberry's month, it plants.
+    await clock(u, "2026-12-05");
+    expect(
+      (await u.client.rpc("plant_seed", { p_slot: "focus", p_crop: "snow_strawberry", p_replace: true }))
+        .error,
+    ).toBeNull();
+  });
+
+  it("a plant left ripe past its season doesn't come back next year: its next harvest is still its last", async () => {
+    const u = await newUser("sis-nextyear");
+    // Planted last November, ripe and never harvested; harvested a year later, in November again.
+    await clock(u, "2027-11-10");
+    await ripeLotus(u);
+    await admin().from("plots").update({ planted_on: "2026-11-05" }).eq("user_id", u.id).eq("slot", "wake");
+    // Still ripe (a ready crop waits), and it gives one harvest, not a new season of regrowth.
+    const r = await u.client.rpc("harvest_plot", { p_slot: "wake" });
+    expect(r.error).toBeNull();
+    expect(r.data).toMatchObject({ crop: "candle_lotus", regrow: false });
+    const same = await admin().rpc("_regrows_on", {
+      p_crop: "candle_lotus",
+      p_since: "2026-11-05",
+      p_day: "2027-11-10",
+    });
+    expect(same.data).toBe(false);
+    expect(
+      (
+        await admin().rpc("_regrows_on", {
+          p_crop: "candle_lotus",
+          p_since: "2027-11-02",
+          p_day: "2027-11-10",
+        })
+      ).data,
+    ).toBe(true);
+  });
+
+  it("SQL = TS: regrowth on every month for a planting in each month", async () => {
+    const { regrowsOn } = await import("@/lib/game/seasonal");
+    const checks: { crop: string; since: string; day: string }[] = [];
+    for (const crop of ["candle_lotus", "snow_strawberry", "tomato", "radish"])
+      for (const since of ["2026-11-03", "2026-12-20", "2025-11-30"])
+        for (const day of ["2026-11-28", "2026-12-02", "2027-11-10", "2026-12-31"])
+          checks.push({ crop, since, day });
+    const r = await Promise.all(
+      checks.map((c) => admin().rpc("_regrows_on", { p_crop: c.crop, p_since: c.since, p_day: c.day })),
+    );
+    checks.forEach((c, i) => expect([c, r[i]!.data]).toEqual([c, regrowsOn(c.crop, c.day, c.since)]));
+  });
 });

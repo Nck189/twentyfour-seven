@@ -145,7 +145,7 @@ export function FarmView({
   /** Whose farm: grown crops are remembered per account (none = a preview, nothing remembered). */
   userId?: string | null;
   status: "loading" | "ready" | "error";
-  plant: (slot: BlockKey, crop: CropId, replace?: boolean) => Promise<boolean>;
+  plant: (slot: BlockKey, crop: CropId, replace?: boolean) => Promise<boolean | "season">;
   harvest: (slot: BlockKey) => Promise<HarvestResult | null>;
   buyDecor: (item: DecorId) => Promise<boolean>;
   /** Farm yard moves (absent in the side panel and the preview: the yard is read-only there). */
@@ -521,7 +521,7 @@ export function FarmView({
           seeds={gacha?.state?.seeds}
           onPlant={async (crop, replace) => {
             const ok = await plant(open, crop, replace);
-            if (ok) {
+            if (ok === true) {
               sfx.plant();
               setOpen(null);
               gacha?.reload();

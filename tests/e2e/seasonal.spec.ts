@@ -203,11 +203,17 @@ test("CJ-SEASON-R7 seasonal crops stay seasonal: out of its month the seed waits
   const lotus = sheet.getByRole("button", { name: /Candle Lotus.*Plants in November/ });
   await expect(lotus).toBeDisabled();
   await expect(sheet.getByText("Plants in November")).toBeVisible();
+  // A tap does nothing: the sheet stays and the seed is kept.
+  await lotus.click({ force: true });
+  await expect(sheet).toBeVisible();
+  expect(await rest(`inventory?user_id=eq.${id}&item_id=eq.seed:candle_lotus&select=qty`)).toEqual([
+    { qty: 1 },
+  ]);
   await expectNoSeriousA11y(page);
   await expectTouchTargets(page);
   await sheet.getByRole("button", { name: "Close" }).click();
 
-  // A Candle Lotus already growing (planted in its season): its next harvest is its last.
+  // A Candle Lotus still growing after its month: its next harvest is its last.
   await rest(`plots?user_id=eq.${id}&slot=eq.work`, {
     method: "PATCH",
     body: JSON.stringify({ crop_id: "candle_lotus", planted_on: "2026-10-27", state: "growing" }),
@@ -217,7 +223,4 @@ test("CJ-SEASON-R7 seasonal crops stay seasonal: out of its month the seed waits
   await expect(
     page.getByText("Its season is over, so this harvest is its last. Its seed comes back next November."),
   ).toBeVisible();
-  expect(await rest(`inventory?user_id=eq.${id}&item_id=eq.seed:candle_lotus&select=qty`)).toEqual([
-    { qty: 1 },
-  ]);
 });

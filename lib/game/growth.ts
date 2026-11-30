@@ -43,6 +43,8 @@ export type PlotView = {
   mutations: MutationId[];
   multiplier: number;
   record: GrowthRecord;
+  /** When its current growth started: planted, or last harvested (seasonal regrowth). */
+  since: string;
 };
 
 export function growthStage(growthDays: number, growDays: number, status: PlotStatus): 0 | 1 | 2 | 3 {
@@ -124,6 +126,7 @@ export function simulatePlot(p: Planting, days: readonly DayFacts[]): PlotView {
     slot: p.slot,
     cropId: p.cropId,
     star: p.star,
+    since: from,
     status,
     readyOn,
     growthDays,

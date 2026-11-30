@@ -16,7 +16,7 @@ Minnie OK'd: "แก้ทั้งหมดเลยก่อนเบต้า
 - ✅ G + D, plan tomorrow in about 10 seconds; shorter ritual: PR #43 merged. It also fixed three after-midnight bugs from B + C (the "Starts tomorrow" badge now reads the wake-day).
 - 🔄 E + F, gentler wording; pilot health on `/admin/retention`: PR #44 (no migration).
 - Next: **sparkle crops** (`phase-sparkle`; G7 PASS, report `docs/qa/SPARKLE-report.md`). Migration `20261128020000`: Minnie runs `npx supabase db push --remote` from the PR branch before merging.
-- ⏳ **Minnie, after the batch:** re-record the Mac visual baselines (`npm run e2e:update`), then `npm run qc:prod`.
+- ✅ **Minnie, after the batch:** re-recorded the Mac visual baselines (PR #48) and ran `npm run qc:prod` (passed, 2026-11-30).
 
 ## Earlier (2026-11-17 Bangkok)
 - ✅ **M14 is merged** (PRs #23, #24, #25). Prod DB has every migration through `20261116000000` (Minnie's `migration list`, 2026-11-16). CI is steady: tests leave Today only after it settles (0 WebKit internal errors, about 26 min).

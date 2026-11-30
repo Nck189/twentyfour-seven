@@ -20,7 +20,7 @@ import {
   type PlotView,
   type SparkleAccount,
 } from "@/lib/game";
-import { inSeasonOn } from "@/lib/game/seasonal";
+import { inSeasonOn, regrowsOn } from "@/lib/game/seasonal";
 import { SparkleLine } from "./SparkleLine";
 
 /** A month's full name in the app's language (1 = January). */
@@ -59,17 +59,32 @@ function SeedPicker({
       <li key={id}>
         <button
           type="button"
-          disabled={busy || waits}
-          onClick={() => onPick(id)}
-          aria-label={waits ? `${label}. ${t("seasonPlantIn", { month: monthName(month) })}` : label}
+          disabled={busy}
+          aria-disabled={waits || undefined}
+          onClick={() => {
+            if (!waits) onPick(id);
+          }}
+          aria-label={waits ? t("seedWaits", { seed: label, month: monthName(month) }) : label}
           className="tap relative flex min-h-11 w-full flex-col items-center rounded-xl bg-surface-2 p-1 disabled:opacity-50"
         >
-          <CropArt cropId={id} stage={3} status="ready" className="h-14 w-14" />
-          <span className="w-full truncate text-center text-xs font-bold" aria-hidden="true">
+          {/* Out of its month: the art and name dim; the reason stays easy to read (G7 SEAS-3). */}
+          <CropArt
+            cropId={id}
+            stage={3}
+            status="ready"
+            className={`h-14 w-14 ${waits ? "opacity-40" : ""}`}
+          />
+          <span
+            className={`w-full truncate text-center text-xs font-bold ${waits ? "text-muted" : ""}`}
+            aria-hidden="true"
+          >
             {crops(id)}
           </span>
           {waits && (
-            <span className="w-full text-center text-[11px] leading-tight text-muted" aria-hidden="true">
+            <span
+              className="w-full text-center text-xs leading-snug font-bold text-primary"
+              aria-hidden="true"
+            >
               {t("seasonPlantIn", { month: monthName(month) })}
             </span>
           )}
@@ -120,7 +135,8 @@ export function PlotSheet({
   /** This block isn't tracked (rule B): the plot grows on every kept day. */
   untracked?: boolean;
   plot: PlotView | undefined;
-  onPlant: (crop: CropId, replace: boolean) => Promise<boolean>;
+  /** false: failed; "season": the server says it's out of its month. */
+  onPlant: (crop: CropId, replace: boolean) => Promise<boolean | "season">;
   /** Seeds you own (capsules), shown first in the picker. */
   seeds?: Partial<Record<CropId, number>>;
   onHarvest: () => Promise<boolean>;
@@ -131,20 +147,20 @@ export function PlotSheet({
   const block = useTranslations("blocks")(`name.${slot}`);
   const monthName = useMonthName();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<false | "action" | "season">(false);
   const [replacing, setReplacing] = useState(false);
 
-  const act = async (fn: () => Promise<boolean>) => {
+  const act = async (fn: () => Promise<boolean | "season">) => {
     setBusy(true);
     setError(false);
     const ok = await fn();
     setBusy(false);
-    if (!ok) setError(true);
+    if (ok !== true) setError(ok === "season" ? "season" : "action");
   };
 
   const errorLine = error && (
     <p role="alert" className="mt-3 rounded-xl bg-accent-soft p-3 text-sm font-bold">
-      {t("actionError")}
+      {error === "season" ? t("seasonRefused") : t("actionError")}
     </p>
   );
 
@@ -235,7 +251,7 @@ export function PlotSheet({
           return null;
         return (
           <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
-            {inSeasonOn(plot.cropId, today)
+            {regrowsOn(plot.cropId, today, plot.since)
               ? t("seasonRegrowsUntil", { month: monthName(month) })
               : t("seasonLastHarvest", { month: monthName(month) })}
           </p>
