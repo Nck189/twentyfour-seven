@@ -42,6 +42,23 @@ test("B: More → Set up turns a block off from tomorrow; an untracked block has
   await expect(page.getByRole("dialog", { name: "Focus" })).toBeVisible();
 });
 
+test("B: before today's wake (it's still yesterday's day), a change still says it starts tomorrow", async ({
+  page,
+}) => {
+  // Wake 2 h from now: the wake-day is still yesterday, as between midnight and waking up (the
+  // badge compared calendar dates and disappeared after midnight, CI 2026-11-27 00:30 +07).
+  const email = uniqueEmail("trk-early");
+  await setPrefs(page, { locale: "en", theme: "light" });
+  await signIn(page, email);
+  const id = await userIdFor(email);
+  await setWakeMinutesAgo(id, -120);
+  await page.goto("/more/setup");
+  const card = page.getByRole("region", { name: "Blocks I track" });
+  await card.getByRole("checkbox", { name: "Work" }).click();
+  await expect(card.getByRole("status")).toHaveText("Saved. It starts tomorrow.");
+  await expect(card.getByText("Starts tomorrow", { exact: true })).toBeVisible();
+});
+
 test("C: Not today sets the next block aside before it starts, with Undo", async ({ page }) => {
   const email = uniqueEmail("skip");
   await setPrefs(page, { locale: "en", theme: "light" });

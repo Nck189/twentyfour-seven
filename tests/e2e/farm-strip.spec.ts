@@ -57,7 +57,12 @@ test("G7 R-C-8: a check-in on Today re-reads the farm once, so the strip follows
   await setPrefs(page, { locale: "en", theme: "light" });
   const email = uniqueEmail("strip-follow");
   await signIn(page, email);
-  await setWakeMinutesAgo(await userIdFor(email), 10);
+  // An "I'm up" to press. A press belongs to the calendar date, so within 10 minutes after
+  // midnight "10 minutes ago" would be yesterday's wake (no button, CI 2026-11-27 00:05 +07):
+  // then the wake is set 30 minutes ahead instead (a press is taken from 3 h before).
+  const crossesMidnight =
+    localDate(new Date(Date.now() - 10 * 60_000), "Asia/Bangkok") !== localDate(new Date(), "Asia/Bangkok");
+  await setWakeMinutesAgo(await userIdFor(email), crossesMidnight ? -30 : 10);
   let plotReads = 0;
   page.on("request", (r) => {
     if (r.url().includes("/rest/v1/plots")) plotReads++;
