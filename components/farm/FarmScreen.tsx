@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/Button";
 import { DAY_ORDER, type BlockKey } from "@/content/blocks";
 import type { CropId } from "@/content/crops";
 import type { DecorId } from "@/content/decor";
-import type { Quality } from "@/content/game";
-import { useFarm, type FarmData } from "@/lib/farm/useFarm";
+import { SPARKLE, type Quality } from "@/content/game";
+import { useFarm, type FarmData, type HarvestResult } from "@/lib/farm/useFarm";
 import { useGacha } from "@/lib/farm/useGacha";
 import { useAnimals } from "@/lib/animals/useAnimals";
 import { AnimalPen } from "./AnimalPen";
@@ -146,7 +146,7 @@ export function FarmView({
   userId?: string | null;
   status: "loading" | "ready" | "error";
   plant: (slot: BlockKey, crop: CropId, replace?: boolean) => Promise<boolean>;
-  harvest: (slot: BlockKey) => Promise<string | null>;
+  harvest: (slot: BlockKey) => Promise<HarvestResult | null>;
   buyDecor: (item: DecorId) => Promise<boolean>;
   /** Farm yard moves (absent in the side panel and the preview: the yard is read-only there). */
   placeDecor?: (id: string, spot: number) => Promise<boolean>;
@@ -168,7 +168,13 @@ export function FarmView({
   const blocks = useTranslations("blocks");
   const tcafe = useTranslations("cafe");
   const [open, setOpen] = useState<BlockKey | null>(null);
-  const [pop, setPop] = useState<{ cropId: CropId; quality: Quality; value?: number } | null>(null);
+  const [pop, setPop] = useState<{
+    cropId: CropId;
+    quality: Quality;
+    value?: number;
+    sparkle: boolean;
+    firstKindCoins?: number;
+  } | null>(null);
   const [sheet, setSheet] = useState<"capsules" | "dex" | "cafe" | "factory" | null>(null);
   const [capsulesOpened, setCapsulesOpened] = useState(false);
   // Crops that grew since this device last showed the farm: a pop each and a small step-up,
@@ -412,6 +418,7 @@ export function FarmView({
           state={gacha.state}
           starUp={gacha.starUp}
           today={data.today}
+          sparkleDex={data.sparkle?.dex ?? null}
           onClose={() => setSheet(null)}
         />
       )}
@@ -497,6 +504,7 @@ export function FarmView({
           slot={open}
           plot={farm.plots[open]}
           untracked={data.untracked.includes(open)}
+          sparkle={data.sparkle}
           onClose={() => setOpen(null)}
           seeds={gacha?.state?.seeds}
           onPlant={async (crop, replace) => {
@@ -510,9 +518,11 @@ export function FarmView({
           }}
           onHarvest={async () => {
             const p = farm.plots[open];
-            const item = await harvest(open);
-            if (item && p) {
+            const got = await harvest(open);
+            if (got && p) {
+              const { item } = got;
               sfx.harvest();
+              if (got.sparkle) sfx.sparkle();
               setOpen(null);
               // The server's judgement of this harvest (same rules as the farm shows).
               const it = parseItem(item);
@@ -520,13 +530,24 @@ export function FarmView({
                 cropId: p.cropId,
                 quality: it?.kind === "crop" ? it.quality : p.quality,
                 value: sellPrice(item, data.stall, seasonPriceMult(item, data.today)) ?? undefined,
+                sparkle: got.sparkle,
+                firstKindCoins: got.firstKind ? SPARKLE.firstOfKindCoins : undefined,
               });
             }
-            return item !== null;
+            return got !== null;
           }}
         />
       )}
-      {pop && <HarvestPop cropId={pop.cropId} quality={pop.quality} value={pop.value} onDone={endPop} />}
+      {pop && (
+        <HarvestPop
+          cropId={pop.cropId}
+          quality={pop.quality}
+          value={pop.value}
+          sparkle={pop.sparkle}
+          firstKindCoins={pop.firstKindCoins}
+          onDone={endPop}
+        />
+      )}
     </>
   );
 }

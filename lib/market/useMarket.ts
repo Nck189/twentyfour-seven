@@ -15,6 +15,8 @@ export type MarketStatus = {
   seeds: { crop: CropId; price: number }[];
   orders: { slot: number; crop: CropId; qty: number; coins: number; done: boolean }[];
   exchange: { price: number; max: number; used: number };
+  /** The travelling merchant (about one day in three): any one sparkle crop for these coins. */
+  sparkle_order?: { coins: number; done: boolean } | null;
 };
 /** The seasonal crop calendar today (server `season_status`, docs/STORY.md "Seasonal crops"). */
 export type SeasonStatus = {
@@ -95,6 +97,7 @@ export function useMarket() {
     upgrade: (track: UpgradeTrack) => act("buy_upgrade", { p_track: track }),
     deliver: (slot: number) => act("deliver_order", { p_slot: slot }),
     deliverSeasonal: () => act("deliver_seasonal_order"),
+    deliverSparkle: () => act("deliver_sparkle_order"),
     redeem: (id: string) => act("redeem_reward", { p_id: id }),
     addReward: async (title: string, cost: number): Promise<ActResult> => {
       const { error: err } = await client.from("rewards").insert({ title: title.trim(), cost });

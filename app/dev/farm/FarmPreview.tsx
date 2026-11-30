@@ -154,6 +154,7 @@ export function FarmPreview() {
           house: 2,
           stall: 0,
           untracked: [],
+          sparkle: { streak: 8, harvests: 30, sincePity: 12, dust: true, dex: { radish: 2 } },
           empty: BLOCK_KEYS.filter((b) => !planted.has(b)),
           coins: 120,
           decor: ["fence", "fence", "flowers"],
@@ -165,7 +166,7 @@ export function FarmPreview() {
         }}
         status="ready"
         plant={async () => true}
-        harvest={async () => "crop:radish:normal:100"}
+        harvest={async () => ({ item: "sparkle:radish:normal:100", sparkle: true, firstKind: true })}
         buyDecor={async () => true}
         gacha={SAMPLE_GACHA}
         animals={animals as never}

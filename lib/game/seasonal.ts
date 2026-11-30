@@ -48,7 +48,9 @@ export function seasonalMarketOn(date: string): CropId | null {
 /** ×1.5 for a seasonal crop's produce during its market; ×1 for everything else. */
 export function seasonPriceMult(itemId: string, date: string): number {
   const [kind, id] = itemId.split(":");
-  return kind === "crop" && id !== undefined && id === seasonalMarketOn(date) ? SEASON_SELL_MULT : 1;
+  return (kind === "crop" || kind === "sparkle") && id !== undefined && id === seasonalMarketOn(date)
+    ? SEASON_SELL_MULT
+    : 1;
 }
 
 /**
