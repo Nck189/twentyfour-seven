@@ -36,6 +36,7 @@ import { dayCapacity } from "@/lib/backlog";
 import { useBacklog } from "@/lib/backlog/useBacklog";
 import { usePlan } from "@/lib/plan/usePlan";
 import { addDays } from "@/lib/time";
+import { DayPushPlanners } from "@/components/push/DayPushPlanners";
 import { hasKindOfDay, planFor, templateFor } from "@/lib/today/day";
 import { DayEditor } from "./DayEditor";
 import { SaveStatus } from "./SaveStatus";
@@ -193,6 +194,8 @@ export function PlanScreen({ aside = false }: { aside?: boolean } = {}) {
       onDragCancel={() => setDragging(null)}
       onDragEnd={onDragEnd}
     >
+      {/* An edit here re-plans today's and tomorrow's notifications (Block Clock). */}
+      {!aside && <DayPushPlanners ctx={ctx} today={plan.today} />}
       <ScreenHeader
         title={t("title")}
         level={aside ? 2 : 1}

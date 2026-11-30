@@ -1520,7 +1520,7 @@
       "first10": "10 min in, only if the block hasn't started",
       "wake": "10 min after your wake time, only if you haven't pressed it",
       "night": "At Down Time, only if it isn't done yet",
-      "ending": "10 min before a block of an hour or more ends, with what's next"
+      "ending": "10 min before a block of an hour or more ends, with what's next (and halfway in Full)"
     },
     "quiet": "Quiet hours",
     "quietHint": "No notifications between these times.",
@@ -1887,6 +1887,7 @@
     "leftClock": "{clock} left",
     "leftHours": "{h} h {m} min left",
     "next": "Next: {block} {start}",
-    "label": "Now: {block} until {end}, {left}. {next}. Open Today."
+    "label": "Now: {block} until {end}, {left}. {next}. Open Today.",
+    "labelLast": "Now: {block} until {end}, {left}. Open Today."
   }
 }

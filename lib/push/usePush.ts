@@ -149,19 +149,21 @@ export function usePush() {
     async (next: PushPrefs): Promise<boolean> => {
       const { data: auth } = await getUserCached();
       if (!auth.user) return false;
-      const r = await client
+      const base = {
+        push_block_start: next.block_start,
+        push_first10: next.first10,
+        push_wake: next.wake,
+        push_night: next.night,
+        push_quiet_start: next.quietStart,
+        push_quiet_end: next.quietEnd,
+      };
+      let r = await client
         .from("profiles")
-        .update({
-          push_block_start: next.block_start,
-          push_first10: next.first10,
-          push_ending: next.ending,
-          push_mode: next.mode,
-          push_wake: next.wake,
-          push_night: next.night,
-          push_quiet_start: next.quietStart,
-          push_quiet_end: next.quietEnd,
-        })
+        .update({ ...base, push_ending: next.ending, push_mode: next.mode })
         .eq("user_id", auth.user.id);
+      // Before the Block Clock migration: the older switches still save.
+      if (r.error?.code === "PGRST204" || r.error?.code === "42703")
+        r = await client.from("profiles").update(base).eq("user_id", auth.user.id);
       if (!r.error) {
         setPrefs(next);
         await client.from("events").insert({

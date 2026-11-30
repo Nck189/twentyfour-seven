@@ -36,4 +36,25 @@ describe("sounds after coming back to the app (iPhone, Minnie 2026-11-30)", () =
     await playOn(ac, () => ac.played.push(1), { now: 10_000, lastGesture: 10_000 - GESTURE_WINDOW_MS - 1 });
     expect(ac.played).toEqual([]);
   });
+  it("a resume slower than the limit skips the sound: the moment has passed", async () => {
+    const ac = fakeCtx("suspended");
+    let t = 0;
+    const slow: typeof ac = {
+      ...ac,
+      state: "suspended",
+      resume() {
+        t += 800;
+        this.state = "running";
+        return Promise.resolve();
+      },
+    };
+    await playOn(slow, () => ac.played.push(1), { now: 1000, lastGesture: 990, clock: () => t });
+    expect(ac.played).toEqual([]);
+  });
+  it("a resume that fails plays nothing and doesn't throw", async () => {
+    const ac = fakeCtx("suspended");
+    const broken: typeof ac = { ...ac, resume: () => Promise.reject(new Error("not allowed")) };
+    await playOn(broken, () => ac.played.push(1), { now: 1000, lastGesture: 990 });
+    expect(ac.played).toEqual([]);
+  });
 });

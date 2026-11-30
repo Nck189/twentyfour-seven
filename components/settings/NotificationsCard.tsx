@@ -86,7 +86,8 @@ export function NotificationsCard() {
             />
             <p className="text-sm">{t(`modeHints.${prefs.mode}`)}</p>
           </div>
-          {PUSH_KINDS.map((k) => (
+          {/* Calm sends no nudge and no "time left": their switches would do nothing (G7 NOTI S4). */}
+          {PUSH_KINDS.filter((k) => prefs.mode !== "calm" || (k !== "first10" && k !== "ending")).map((k) => (
             <Toggle
               key={k}
               label={t(`kind.${k}`)}

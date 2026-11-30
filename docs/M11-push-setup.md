@@ -40,6 +40,8 @@ pressed, Night ritual done, a switch turned off, quiet hours). Every push shows 
 
 ## Block Clock (2026-11-30): two more steps
 
+First, as for every migration PR: `npx supabase db push --remote` from the PR branch **before** merging (migration `20261201000000`). Until it's there the app falls back to the old reminders, but the new switches can't be saved.
+
 7. **Redeploy the sender** (a block's notifications now share one slot on Android). From the project folder:
    ```bash
    npx supabase functions deploy push-send

@@ -12,4 +12,8 @@ describe("paths reachable without an account (review fix B1)", () => {
       expect(isPublicPath(p), p).toBe(true);
     expect(isPublicPath("/loginx")).toBe(false);
   });
+  it("Vercel's cron jobs reach their routes without a session cookie (each checks CRON_SECRET itself; G7 NOTI S2-1)", () => {
+    expect(isPublicPath("/api/keepalive")).toBe(true);
+    expect(isPublicPath("/api/push-plan")).toBe(true);
+  });
 });

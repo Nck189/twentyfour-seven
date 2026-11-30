@@ -60,6 +60,9 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: typeof data.tag === "string" ? data.tag : undefined,
+      // A block's notifications share a tag (Block Clock): the newer one replaces the older one, and
+      // still rings, buzzes and shows (otherwise a replacement is silent, G7 NOTI S2-2).
+      renotify: typeof data.tag === "string",
       data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/today" },
     }),
   );

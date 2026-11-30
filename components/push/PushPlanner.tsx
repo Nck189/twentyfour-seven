@@ -53,7 +53,15 @@ export function PushPlanner({
       first10: (k) => blocks.find((b) => b.key === k)?.first10 ?? null,
     });
     // Only this day's reminders are replaced: tomorrow's, planned by the server overnight, stay.
-    void getSupabase().rpc("set_push_schedule", { p_items: items, p_day: day });
+    void (async () => {
+      const client = getSupabase();
+      const r = await client.rpc("set_push_schedule", { p_items: items, p_day: day });
+      // Before the Block Clock migration: the one-argument version, without the new kinds.
+      if (r.error?.code === "PGRST202")
+        await client.rpc("set_push_schedule", {
+          p_items: items.filter((i) => i.kind !== "ending" && i.kind !== "halfway"),
+        });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the blocks
   }, [state, prefs, day, key, timezone, mode]);
 

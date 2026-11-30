@@ -33,16 +33,17 @@ begin
              where (i ->> 'fire_at')::timestamptz > now() + interval '36 hours') then
     raise exception 'reminders must be within the next 36 hours' using errcode = '22023';
   end if;
-  -- Without a day (an older app still open): the day its block reminders are for.
+  -- Without a day (an older app still open): the day its block reminders are for. With none (only
+  -- tomorrow's "I'm up", e.g. opened at night), nothing is replaced: the server's plan for tomorrow
+  -- stays (G7 NOTI S3-3).
   if v_day is null then
     select min((i ->> 'day')::date) into v_day
     from jsonb_array_elements(p_items) i where i ->> 'kind' <> 'wake';
-    if v_day is null then
-      select min((i ->> 'day')::date) into v_day from jsonb_array_elements(p_items) i;
-    end if;
   end if;
-  delete from public.push_schedule
-  where user_id = uid and sent_at is null and fire_at > now() and day = v_day;
+  if v_day is not null then
+    delete from public.push_schedule
+    where user_id = uid and sent_at is null and fire_at > now() and day = v_day;
+  end if;
   -- Housekeeping and a daily cap, so one account can't flood the shared queue (G7 R2-1).
   delete from public.push_schedule where user_id = uid and fire_at < now() - interval '2 days';
   if (select count(*) from public.push_schedule s

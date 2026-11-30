@@ -15,15 +15,19 @@ export function SoundUnlock() {
     const back = () => {
       if (document.visibilityState === "visible") unlockAudio(false);
     };
+    // Only a page restored from the back/forward cache: the first load needs no audio yet.
+    const restored = (e: PageTransitionEvent) => {
+      if (e.persisted) back();
+    };
     window.addEventListener("pointerdown", tap, { capture: true, passive: true });
     window.addEventListener("keydown", tap, { capture: true, passive: true });
     document.addEventListener("visibilitychange", back);
-    window.addEventListener("pageshow", back);
+    window.addEventListener("pageshow", restored);
     return () => {
       window.removeEventListener("pointerdown", tap, { capture: true });
       window.removeEventListener("keydown", tap, { capture: true });
       document.removeEventListener("visibilitychange", back);
-      window.removeEventListener("pageshow", back);
+      window.removeEventListener("pageshow", restored);
     };
   }, []);
   return null;

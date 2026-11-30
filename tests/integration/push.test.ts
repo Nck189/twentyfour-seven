@@ -322,6 +322,10 @@ describe("push notifications (server)", () => {
     const refs = async () =>
       ((await u.client.from("push_schedule").select("ref")).data ?? []).map((r) => r.ref).sort();
     expect(await refs()).toEqual([`block_start:${d2}:focus`, `ending:${d1}:focus`, `wake:${d2}`]);
+    // An older app opened at night uploads only tomorrow's "I'm up": that keeps the server's plan for
+    // tomorrow (G7 NOTI S3-3).
+    expect((await u.client.rpc("set_push_schedule", { p_items: today.slice(1) })).error).toBeNull();
+    expect(await refs()).toEqual([`block_start:${d2}:focus`, `ending:${d1}:focus`, `wake:${d2}`]);
     // An older app (no day): it replaces the day of its block reminders, not tomorrow's.
     expect((await u.client.rpc("set_push_schedule", { p_items: today.slice(0, 1) })).data).toBe(1);
     expect(await refs()).toEqual([`block_start:${d2}:focus`, `ending:${d1}:focus`, `wake:${d2}`]);

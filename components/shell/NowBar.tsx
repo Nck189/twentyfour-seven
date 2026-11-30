@@ -28,11 +28,12 @@ export function NowBar() {
   const st = now && !hidden ? nowState(blocks, now) : null;
 
   // Room for the bar under the page, so the bottom of each screen stays reachable.
+  const shown = st !== null;
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--now-bar", st ? "64px" : "0px");
+    root.style.setProperty("--now-bar", shown ? "64px" : "0px");
     return () => root.style.setProperty("--now-bar", "0px");
-  }, [st]);
+  }, [shown]);
 
   if (!st) return null;
   const block = names(`name.${st.key}`);
@@ -44,7 +45,11 @@ export function NowBar() {
   return (
     <Link
       href="/today"
-      aria-label={t("label", { block, end: formatTime(st.end, tz), left, next })}
+      aria-label={
+        next
+          ? t("label", { block, end: formatTime(st.end, tz), left, next })
+          : t("labelLast", { block, end: formatTime(st.end, tz), left })
+      }
       className="tap fixed inset-x-2 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 flex min-h-14 flex-col justify-center gap-1 rounded-2xl bg-surface px-4 py-2 shadow-none ring-1 ring-line lg:static lg:mx-6 lg:mt-3"
     >
       <span className="flex items-baseline justify-between gap-3 text-sm" aria-hidden="true">

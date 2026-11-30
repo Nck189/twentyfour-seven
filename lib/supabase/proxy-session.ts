@@ -7,6 +7,8 @@ export const PUBLIC_PATHS = [
   "/login",
   "/auth",
   "/api/keepalive",
+  // Vercel cron (Block Clock): no session cookie; the route checks CRON_SECRET itself.
+  "/api/push-plan",
   "/share",
   "/i",
   "/dev",
