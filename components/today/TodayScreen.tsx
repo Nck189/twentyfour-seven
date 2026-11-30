@@ -293,7 +293,11 @@ export function TodayScreen() {
       <FarmStrip data={farm.data} failed={farm.status === "error"} phase={skyPhaseFor(cur?.key)} />
       {onboarding.show && <WelcomeCard onLater={() => void onboarding.later()} />}
       {/* The tutorial, by doing (Minnie 2026-11-30): after the welcome card is answered. */}
-      {!onboarding.show && <FirstSteps />}
+      {!onboarding.show && (
+        <FirstSteps
+          refresh={`${wake?.event?.pressed_at ?? ""}|${today.nightDone}|${cur ? `${today.logFor(cur).started_at ?? ""}${today.logFor(cur).first10_at ?? ""}` : ""}`}
+        />
+      )}
       {!onboarding.show && <WelcomeBackCard />}
       <ExamCard timeline={tl} />
 

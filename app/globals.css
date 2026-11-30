@@ -166,19 +166,20 @@ html[lang="th"] body {
 }
 
 /* "Show me" (First steps with Som): the thing to tap glows in the leaf colour (tokens only). */
+/* An outline set off from the target, so it shows on leaf-green buttons too, and changes nothing
+   of the target's own shape or position (G7 TUT S4-5). */
 .coach-ring {
-  position: relative;
-  border-radius: 14px;
-  box-shadow: 0 0 0 3px var(--ui-primary);
+  outline: 3px solid var(--ui-warn);
+  outline-offset: 3px;
   animation: coach-pulse 1.4s ease-in-out infinite;
 }
 @keyframes coach-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 3px var(--ui-primary);
+    outline-offset: 3px;
   }
   50% {
-    box-shadow: 0 0 0 7px var(--ui-primary-soft);
+    outline-offset: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

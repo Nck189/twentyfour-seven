@@ -1,6 +1,5 @@
 "use client";
 
-import { Tip } from "@/components/tips/Tip";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -240,7 +239,6 @@ export function CapsuleSheet({
 
   return (
     <Sheet title={t("title")} onClose={onClose}>
-      <Tip id="capsule" done={Object.keys(state.dex).length > 0} className="mx-0" />
       <div className="flex flex-col items-center gap-2">
         <CapsuleMachine className="h-36 w-36" />
         <p className="flex items-center gap-1 text-lg font-extrabold">

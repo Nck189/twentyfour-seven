@@ -15,7 +15,9 @@ as $$
     'first10', exists (select 1 from public.block_logs l
                        where l.user_id = auth.uid() and l.first10_at is not null and not l.backfilled),
     'capsule', exists (select 1 from public.events e where e.user_id = auth.uid() and e.type = 'gacha_pull'),
-    'night', exists (select 1 from public.ticket_grants g where g.user_id = auth.uid() and g.reason = 'night'),
+    -- A ritual done counts, on time or late (the ticket only comes on time; G7 TUT S3-2).
+    'night', exists (select 1 from public.events e where e.user_id = auth.uid() and e.type = 'night_ritual_completed')
+             or exists (select 1 from public.ticket_grants g where g.user_id = auth.uid() and g.reason = 'night'),
     'wake', exists (select 1 from public.ticket_grants g where g.user_id = auth.uid() and g.reason = 'sunrise'),
     'harvest', exists (select 1 from public.events e where e.user_id = auth.uid() and e.type = 'harvest'),
     'since', (select p.created_at from public.profiles p where p.user_id = auth.uid())

@@ -11,12 +11,15 @@ import { getSupabase } from "@/lib/supabase/client";
 import { firstStepsView, type FirstStepsData } from "@/lib/tips/firstSteps";
 
 const FOLD_KEY = "247-first-steps-folded";
-/** Folded on this device (a convenience, so browser storage is fine; open when unknown). */
-function readFolded(): boolean {
+/**
+ * Folded on this device, for this account (it stores the account's start time, so another account
+ * on the same phone starts open). A convenience, so browser storage is fine; open when unknown.
+ */
+function readFolded(): string | null {
   try {
-    return typeof window !== "undefined" && localStorage.getItem(FOLD_KEY) === "1";
+    return typeof window !== "undefined" ? localStorage.getItem(FOLD_KEY) : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -26,10 +29,10 @@ function readFolded(): boolean {
  * exact spot and lights it up. Each step ticks itself from server facts once it's really done.
  * No skipping: it folds to one line instead, and leaves once every step is done.
  */
-export function FirstSteps() {
+export function FirstSteps({ refresh = "" }: { refresh?: string }) {
   const t = useTranslations("firstSteps");
   const [data, setData] = useState<FirstStepsData | null>(null);
-  const [folded, setFolded] = useState(readFolded);
+  const [foldedFor, setFoldedFor] = useState(readFolded);
   const [tick, setTick] = useState(0);
 
   // Harvests, capsules and check-ins elsewhere on the page change what's done.
@@ -50,15 +53,20 @@ export function FirstSteps() {
     return () => {
       cancelled = true;
     };
-  }, [tick]);
+    // `refresh` changes when something is done on Today itself (I'm up, a block started, the Night
+    // ritual): the card moves on at once (G7 TUT S2-1).
+  }, [tick, refresh]);
 
   const view = firstStepsView(data, new Date());
   if (!view.show || !view.next) return null;
   const step = view.next;
+  const me = data?.since ?? "";
+  const folded = foldedFor === me;
   const fold = (v: boolean) => {
-    setFolded(v);
+    const value = v ? me : "";
+    setFoldedFor(value);
     try {
-      localStorage.setItem(FOLD_KEY, v ? "1" : "0");
+      localStorage.setItem(FOLD_KEY, value);
     } catch {
       // fine: it just opens again next time
     }

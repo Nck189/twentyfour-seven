@@ -360,7 +360,8 @@ export function FarmView({
       <Tip id="plots" when={!!gacha} done={Object.keys(farm.plots).length > 0} className="mt-3" />
       <section aria-label={t("weather")} className="mx-4 mt-3 lg:mx-6">
         <h2 className="mb-1 text-sm font-bold text-muted">{t("weather")}</h2>
-        <Tip id="weather" when={farm.weather.length > 0} className="mx-0" />
+        {/* Full Farm screen only (not the side panel or the preview), like the plots tip. */}
+        <Tip id="weather" when={!!gacha && farm.weather.length > 0} className="mx-0" />
         {farm.weather.length === 0 ? (
           <p className="text-sm text-muted">{t("weatherNone")}</p>
         ) : (

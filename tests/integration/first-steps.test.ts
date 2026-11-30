@@ -26,6 +26,14 @@ describe("first_steps()", () => {
       .insert({ user_id: u.id, reason: "night", ref_date: today, amount: 1 });
     await admin().from("events").insert({ user_id: u.id, type: "harvest", payload: {} });
     expect(await steps()).toMatchObject({ plant: true, night: true, harvest: true, wake: false });
+    // The step stays done after the harvest empties the plot (its planting is on record).
+    await admin()
+      .from("plots")
+      .update({ crop_id: null, planted_on: null })
+      .eq("user_id", u.id)
+      .eq("slot", "focus");
+    await admin().from("events").insert({ user_id: u.id, type: "seed_planted", payload: {} });
+    expect((await steps()).plant).toBe(true);
     // A backfilled first-10 doesn't count: it has to be lived.
     await admin().from("block_logs").insert({
       user_id: u.id,
@@ -48,5 +56,19 @@ describe("first_steps()", () => {
     ).not.toBeNull();
     expect(((await u.client.rpc("first_steps")).data as { harvest: boolean }).harvest).toBe(false);
     expect((await anon().rpc("first_steps")).data).toBeNull();
+  });
+
+  it("a Night ritual done late (no ticket) still counts; I'm up needs the on-time ticket (G7 TUT S3-2)", async () => {
+    const u = await newUser("steps-night");
+    const steps = async () => (await u.client.rpc("first_steps")).data as Record<string, unknown>;
+    await admin()
+      .from("events")
+      .insert({ user_id: u.id, type: "night_ritual_completed", payload: { date: "2026-12-01" } });
+    expect((await steps()).night).toBe(true);
+    await admin()
+      .from("ticket_grants")
+      .insert({ user_id: u.id, reason: "sunrise", ref_date: "2026-12-01", amount: 1 });
+    await admin().from("events").insert({ user_id: u.id, type: "gacha_pull", payload: {} });
+    expect(await steps()).toMatchObject({ wake: true, capsule: true });
   });
 });

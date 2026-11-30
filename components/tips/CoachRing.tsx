@@ -27,7 +27,12 @@ function Ring() {
       if (!el) return;
       const target = el;
       target.classList.add("coach-ring");
-      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+      // Done with the hint: Back or a reload doesn't light it again, and the next Show me does.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("coach");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
       const off = () => target.classList.remove("coach-ring");
       const timer = setTimeout(off, GLOW_MS);
       target.addEventListener("click", off, { once: true });
