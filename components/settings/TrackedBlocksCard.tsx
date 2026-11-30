@@ -7,7 +7,10 @@ import { CheckRow } from "@/components/today/Checkbox";
 import { useBlockText } from "@/components/today/useBlockText";
 import { CORE_BLOCKS, OPTIONAL_BLOCKS, isTracked, type BlockKey, type BlockSetting } from "@/content/blocks";
 import { loadBlocks, saveTracked } from "@/lib/blocks/tracked";
+import { getSupabase } from "@/lib/supabase/client";
 import { localDate } from "@/lib/time";
+import { loadDayContext } from "@/lib/today/loadContext";
+import { currentDayDate } from "@/lib/today/day";
 
 /**
  * More → Set up → "Blocks I track" (rule B, Minnie OK 2026-11-27). Wake, Down Time and Sleep are
@@ -22,6 +25,19 @@ export function TrackedBlocksCard() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Today's wake-day (a day runs wake → next wake): between midnight and the wake it's still
+  // yesterday, so a change "from the next day" is still tomorrow (CI after midnight, 2026-11-27).
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadDayContext(getSupabase(), -1, 1).then(
+      ({ ctx }) => live && setToday(currentDayDate(ctx, new Date())),
+      () => {}, // the calendar date below is the fallback
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -41,7 +57,7 @@ export function TrackedBlocksCard() {
   // A change not started yet (it starts with the next day).
   const pending = (k: BlockKey) => {
     const last = blocks?.find((b) => b.key === k)?.tracked_log?.at(-1);
-    return !!last && last.from > localDate(new Date());
+    return !!last && last.from > (today ?? localDate(new Date()));
   };
 
   return (

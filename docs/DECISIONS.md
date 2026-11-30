@@ -443,6 +443,15 @@ Format: date · decision · why · how to change it
     - a name field: nothing in the app sets `display_name` yet, so invites say "A friend" (F6);
     - the "your friend finished their first day" line on Today (the invite card shows it);
     - the invited-vs-not split on the retention dashboard.
+- 2026-11-27 · **Security upgrade: Next 16.4.4 → 16.4.6** (patch, released 2026-11-09)
+  - **Fixes 7 moderate advisories in 16.4.4:**
+    - cache leaks and poisoning around `use cache` and Cache Components, which this app uses (`cacheComponents`);
+    - an SVG bypass in image optimisation;
+    - HttpOnly cookie exposure on Edge routes;
+    - cross-client response injection when self-hosted.
+  - `eslint-config-next` moved with it.
+  - **Dev tools in the same pass:** Lighthouse CI 0.15 → 0.16.1 (used only by `qc:prod`), plus the non-breaking `npm audit fix` for typescript-eslint and minimatch. `npm audit` now reports 0 vulnerabilities, production and dev.
+  - **No `--force` was used.** The Lighthouse step is a minor-version bump on a 0.x package; the config didn't change, and a local run collects and asserts as before.
 - 2026-11-27 · **Your name** (More → Account)
   - The name friends see on an invite ("Minnie invited you"). Without it, invites said "A friend" (G7 INV F6).
   - It's optional, shown nowhere else, and cleaned before saving (trimmed, single spaces, no control characters, at most 30 characters).
@@ -476,6 +485,7 @@ Format: date · decision · why · how to change it
   - each block's live check-ins, out of the days it was tracked;
   - how the flexible tools get used (as-usual, appointments, stretch, set aside / undo, tracking changes);
   - an optional weekly pulse in the review, "Did 24/7 feel like a chore this week?" (`pulse_forced`, the latest answer per person).
+- 2026-11-27 · **CI time budget 45 → 60 min.** The E2E suite runs about 1,040 tests (6 device profiles). #42's run was cancelled at the 45-minute limit at test ~1006, with no real failure: one WebKit navigation error was retried as usual, and no test was slow. #41's run took 33 min. The flexibility batch adds more tests, so the limit would keep biting. No test is skipped and retries are unchanged; the job just gets more time. Sharding is the next step if it keeps growing.
 
 - 2026-11-27 · **No freshness bonus for selling right away** (Minnie asked whether to add one, "ตัดสินใจเองได้เลย"). Produce keeps forever and ripe crops wait in the plot, and that stays. A "sell fresh for more" bonus would be a countdown on the shelf: it turns a missed day into lost coins (the farm's rule A is that being away only pauses), it nudges people to open the app for the shop instead of for their day, and it adds a fourth price factor (quality, weather, season) that the price line would have to explain. Sparkle crops already give a reason to look at the shelf without any pressure.
 - 2026-11-27 · **Sparkle crops** (Minnie: every crop, monthly ones too, has a low chance to come out "perfect and sparkly", raised by real effort, explained briefly; inspired by a farming game she liked; "ที่เหลือโอเคเอาตามที่เหมาะสม"). My calls:
