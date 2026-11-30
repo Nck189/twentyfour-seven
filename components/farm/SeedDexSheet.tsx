@@ -1,5 +1,6 @@
 "use client";
 
+import { Tip } from "@/components/tips/Tip";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { CropArt } from "@/components/art/farm/CropArt";
@@ -47,6 +48,7 @@ export function SeedDexSheet({
 
   return (
     <Sheet title={t("dexTitle")} onClose={onClose}>
+      <Tip id="seeddex" when={have > 0} className="mx-0" />
       <p className="mb-3 font-bold">
         {t("dexProgress", {
           have,

@@ -9,6 +9,9 @@ import { useTipsStore } from "@/lib/tips/useTips";
 export function TipsCard() {
   const t = useTranslations("tips");
   const showAgain = useTipsStore((s) => s.showAgain);
+  // "Turn tips off" lives here now, not on every bubble (it invited skipping, Minnie 2026-11-30).
+  const skipAll = useTipsStore((s) => s.skipAll);
+  const off = useTipsStore((s) => s.off);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -31,6 +34,11 @@ export function TipsCard() {
       >
         {t("showAgain")}
       </Button>
+      {!off && (
+        <Button variant="ghost" className="ml-2" onClick={skipAll}>
+          {t("skipAll")}
+        </Button>
+      )}
       {done && (
         <p role="status" className="mt-2 text-sm font-bold text-primary">
           {t("shownAgain")}

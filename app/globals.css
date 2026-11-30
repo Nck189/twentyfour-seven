@@ -164,3 +164,25 @@ html[lang="th"] body {
 .machine-puff {
   animation: machine-puff 2.4s ease-out infinite;
 }
+
+/* "Show me" (First steps with Som): the thing to tap glows in the leaf colour (tokens only). */
+.coach-ring {
+  position: relative;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--ui-primary);
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--ui-primary);
+  }
+  50% {
+    box-shadow: 0 0 0 7px var(--ui-primary-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-ring {
+    animation: none;
+  }
+}

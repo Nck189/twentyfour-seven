@@ -18,6 +18,8 @@ type TipsState = {
   mount: (id: TipId) => void;
   unmount: (id: TipId) => void;
   dismiss: (id: TipId) => void;
+  /** The tip's action was done: mark it seen quietly (no "one tip per visit" pause). */
+  markDone: (id: TipId) => void;
   skipAll: () => void;
   showAgain: () => Promise<void>;
   newVisit: () => void;
@@ -80,6 +82,13 @@ export const useTipsStore = create<TipsState>()((set, get) => ({
     void save({ tips_seen: [...seen] });
     void logEvent("tip_dismissed", { tip: id });
   },
+  markDone: (id) => {
+    if (get().seen.has(id)) return;
+    const seen = new Set(get().seen).add(id);
+    set({ seen });
+    void save({ tips_seen: [...seen] });
+    void logEvent("tip_done", { tip: id });
+  },
   skipAll: () => {
     set({ off: true });
     void save({ tips_off: true });
@@ -94,9 +103,13 @@ export const useTipsStore = create<TipsState>()((set, get) => ({
 }));
 
 /** Registers a tip spot while `when` is true and says whether its bubble shows now. */
-export function useTip(id: TipId, when = true) {
-  const { loaded, seen, off, mounted, dismissedThisVisit, load, mount, unmount, dismiss, skipAll } =
+export function useTip(id: TipId, when = true, done = false) {
+  const { loaded, seen, off, mounted, dismissedThisVisit, load, mount, unmount, dismiss, markDone, skipAll } =
     useTipsStore();
+  // Learn by doing: once the thing the tip explains is done, it closes for good by itself.
+  useEffect(() => {
+    if (loaded && done) markDone(id);
+  }, [loaded, done, id, markDone]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -105,7 +118,7 @@ export function useTip(id: TipId, when = true) {
     mount(id);
     return () => unmount(id);
   }, [id, when, mount, unmount]);
-  const show = loaded && when && activeTip(mounted, seen, off, dismissedThisVisit) === id;
+  const show = loaded && when && !done && activeTip(mounted, seen, off, dismissedThisVisit) === id;
   const dismissThis = useCallback(() => dismiss(id), [dismiss, id]);
   return { show, dismiss: dismissThis, skipAll };
 }

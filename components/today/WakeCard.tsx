@@ -52,6 +52,7 @@ export function WakeCard({
     <section className="mx-4 mb-3 lg:mx-6">
       <button
         type="button"
+        data-coach="wake"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

@@ -24,3 +24,11 @@ as $$
 $$;
 revoke all on function public.first_steps() from public, anon;
 grant execute on function public.first_steps() to authenticated;
+
+-- Four more first-time tips (the confusion audit: weather, quality, market, seed-dex). Existing
+-- accounts see them once too: they explain things those accounts may never have had explained.
+alter table public.profiles drop constraint if exists profiles_tips_seen_known;
+alter table public.profiles add constraint profiles_tips_seen_known
+  check (tips_seen <@ array['wake', 'first10', 'night', 'exercise', 'streak', 'plan', 'plots', 'capsule',
+                            'weather', 'quality', 'market', 'seeddex']
+         and cardinality(tips_seen) <= 12);

@@ -318,6 +318,13 @@ export function FarmView({
                     aria-label={label(slot)}
                     onClick={() => setOpen(slot)}
                     data-grew={grown.includes(slot) || undefined}
+                    data-coach={
+                      !farm.plots[slot]
+                        ? "plant"
+                        : farm.plots[slot]?.status === "ready"
+                          ? "harvest"
+                          : undefined
+                    }
                     className={`tap flex w-full flex-col items-center rounded-xl p-1 ${
                       grown.includes(slot) && !skipAnimations ? "grow-step" : ""
                     }`}
@@ -350,9 +357,10 @@ export function FarmView({
       </section>
 
       {/* Full Farm screen only (not the side panel or the preview). */}
-      <Tip id="plots" when={!!gacha} className="mt-3" />
+      <Tip id="plots" when={!!gacha} done={Object.keys(farm.plots).length > 0} className="mt-3" />
       <section aria-label={t("weather")} className="mx-4 mt-3 lg:mx-6">
         <h2 className="mb-1 text-sm font-bold text-muted">{t("weather")}</h2>
+        <Tip id="weather" when={farm.weather.length > 0} className="mx-0" />
         {farm.weather.length === 0 ? (
           <p className="text-sm text-muted">{t("weatherNone")}</p>
         ) : (
@@ -375,6 +383,7 @@ export function FarmView({
           <button
             type="button"
             onClick={() => setSheet("capsules")}
+            data-coach="capsule"
             className="tap flex min-h-11 items-center gap-2 rounded-[var(--radius-lg)] bg-surface p-2 text-left"
           >
             <CapsuleMachine className="h-12 w-12 shrink-0" />

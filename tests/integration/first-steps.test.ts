@@ -27,15 +27,13 @@ describe("first_steps()", () => {
     await admin().from("events").insert({ user_id: u.id, type: "harvest", payload: {} });
     expect(await steps()).toMatchObject({ plant: true, night: true, harvest: true, wake: false });
     // A backfilled first-10 doesn't count: it has to be lived.
-    await admin()
-      .from("block_logs")
-      .insert({
-        user_id: u.id,
-        date: today,
-        block: "focus",
-        first10_at: new Date().toISOString(),
-        backfilled: true,
-      });
+    await admin().from("block_logs").insert({
+      user_id: u.id,
+      date: today,
+      block: "focus",
+      first10_at: new Date().toISOString(),
+      backfilled: true,
+    });
     expect((await steps()).first10).toBe(false);
   });
 
