@@ -35,11 +35,16 @@ test("CJ-M10-2 a tip shows once, one at a time; Skip all turns them off; More br
   await expect(page.getByRole("heading", { name: "Plan", level: 1 })).toBeVisible();
   await expect(tip).toHaveCount(0);
 
-  // Another screen shows its own tip; "Skip all tips" turns every tip off.
+  // Another screen shows its own tip, with no "Skip all" on it any more (it invited skipping, Minnie
+  // 2026-11-30): that lives in More → Tips, and turns every tip off.
   // (At Down Time the Night ritual opens over Today by itself: close it first.)
   await gotoToday(page);
   await expect(tip).toHaveCount(1);
-  await tip.getByRole("button", { name: "Skip all tips" }).click();
+  await expect(tip.getByRole("button", { name: "Skip all tips" })).toHaveCount(0);
+  await page.goto("/more/preferences");
+  await settle(page);
+  await page.getByRole("button", { name: "Skip all tips" }).click();
+  await gotoToday(page);
   await expect(tip).toHaveCount(0);
   await page.goto("/farm");
   await expect(page.getByRole("heading", { name: "Farm", level: 1 })).toBeVisible();
