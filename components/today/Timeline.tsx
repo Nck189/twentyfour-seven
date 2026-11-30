@@ -27,7 +27,7 @@ const STATUS_STYLE: Record<BlockStatus, string> = {
   notStarted: "bg-warn-soft text-warn",
   inProgress: "bg-primary-soft text-primary",
   done: "bg-primary text-on-primary",
-  missed: "bg-accent-soft text-accent",
+  missed: "bg-surface-2 text-muted",
   setAside: "bg-surface-2 text-muted",
 };
 

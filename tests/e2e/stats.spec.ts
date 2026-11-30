@@ -107,9 +107,7 @@ test("CJ-M10-1 Stats shows the charts from the data; the weekly review pays +3 o
   await expectTouchTargets(page);
 
   await tabs.getByRole("radio", { name: "Days" }).click();
-  await expect(page.getByRole("region", { name: "Why blocks got missed" })).toContainText(
-    "Top reason: Phone",
-  );
+  await expect(page.getByRole("region", { name: "What got in the way" })).toContainText("Top reason: Phone");
   await expect(page.getByRole("region", { name: "Which days go well" }).getByRole("table")).toBeVisible();
   await expect(page.getByRole("region", { name: "Home vs out" })).toContainText("At home");
   await expectNoSeriousA11y(page);
@@ -126,6 +124,9 @@ test("CJ-M10-1 Stats shows the charts from the data; the weekly review pays +3 o
     await review.getByRole("button", { name: "Save · +3 tickets" }).click();
     await expect(review.getByRole("status")).toContainText("+3 tickets");
     expect((await gameState(id)).tickets).toBe(before + 3);
+    // F: the optional weekly pulse, one tap, logged for the pilot dashboard.
+    await review.getByRole("button", { name: "A little" }).click();
+    await expect(review.getByText("Thanks. It helps make 24/7 easier.")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("region", { name: "Weekly review" })).toContainText("review is done");
   }
