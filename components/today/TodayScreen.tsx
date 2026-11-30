@@ -257,6 +257,7 @@ export function TodayScreen() {
           )}
           timezone={today.timezone}
           mode={today.tomorrow.mode}
+          primary={false}
         />
       )}
       <ScreenHeader

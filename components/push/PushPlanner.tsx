@@ -17,12 +17,19 @@ export function PushPlanner({
   blocks,
   timezone,
   mode = "normal",
+  primary = true,
 }: {
   day: string;
   blocks: readonly PushBlock[];
   timezone: string;
   /** Vacation/Sick days get no block nudges (G7 R-M11-8). */
   mode?: "normal" | "vacation" | "sick";
+  /**
+   * The current day's planner. Only it falls back to the old upload before the migration: the old
+   * function replaces every upcoming reminder, so tomorrow's planner falling back too would wipe
+   * today's (G7 NOTI R2 S3-1).
+   */
+  primary?: boolean;
 }) {
   const t = useTranslations("push");
   const names = useTranslations("blocks");
@@ -57,13 +64,13 @@ export function PushPlanner({
       const client = getSupabase();
       const r = await client.rpc("set_push_schedule", { p_items: items, p_day: day });
       // Before the Block Clock migration: the one-argument version, without the new kinds.
-      if (r.error?.code === "PGRST202")
+      if (r.error?.code === "PGRST202" && primary)
         await client.rpc("set_push_schedule", {
           p_items: items.filter((i) => i.kind !== "ending" && i.kind !== "halfway"),
         });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the blocks
-  }, [state, prefs, day, key, timezone, mode]);
+  }, [state, prefs, day, key, timezone, mode, primary]);
 
   return null;
 }
