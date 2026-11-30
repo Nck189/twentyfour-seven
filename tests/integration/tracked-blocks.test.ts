@@ -103,7 +103,8 @@ describe("tracked blocks (server)", () => {
 
   it("an untracked plot grows on kept days; tracking it again later never takes that growth back (G7 B S2-3)", async () => {
     const u = await newUser("trk-grow");
-    const today = localDate(new Date(), TZ);
+    // The server's wake-day, not the calendar date: before the wake time it's still yesterday.
+    const today: string = (await u.client.rpc("settle_days")).data.today;
     const d = (n: number) => addDays(today, -n);
     await setLog(u, "focus", [{ from: d(5), tracked: false }]);
     await admin()
