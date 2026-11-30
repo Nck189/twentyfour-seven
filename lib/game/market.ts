@@ -12,17 +12,25 @@ import {
   type UpgradeTrack,
 } from "@/content/economy";
 import { isProductId, RECIPES, type ProductId } from "@/content/factory";
-import { QUALITIES, type Quality } from "@/content/game";
+import { QUALITIES, SPARKLE, type Quality } from "@/content/game";
 
 /** What's on the market shelf (docs/ECONOMY.md). The server sets every price; this mirrors it. */
 export type MarketItem =
-  | { kind: "crop"; cropId: CropId; quality: Quality; mult: number }
+  | { kind: "crop"; cropId: CropId; quality: Quality; mult: number; sparkle?: boolean }
   | { kind: "produce"; id: ProduceId }
   | { kind: "product"; id: ProductId };
 
-/** `crop:<id>:<quality>:<weather×100>` (v2), `crop:<id>` (older stock), `produce:<id>`, `product:<id>` (M13). */
+/**
+ * `crop:<id>:<quality>:<weather×100>` (v2), `sparkle:<id>:<quality>:<weather×100>`, `crop:<id>`
+ * (older stock), `produce:<id>`, `product:<id>` (M13).
+ */
 export function parseItem(itemId: string): MarketItem | null {
   const [kind, id, q, m] = itemId.split(":");
+  // A sparkle crop: sparkle:<id>:<quality>:<weather×100> (Minnie OK 2026-11-27).
+  if (kind === "sparkle") {
+    const c = q && m ? parseItem(`crop:${id}:${q}:${m}`) : null;
+    return c && c.kind === "crop" ? { ...c, sparkle: true } : null;
+  }
   if (kind === "product") return isProductId(id) && q === undefined ? { kind, id } : null;
   if (kind === "produce")
     return (PRODUCE_IDS as readonly string[]).includes(id ?? "") ? { kind, id: id as ProduceId } : null;
@@ -43,7 +51,10 @@ export function sellPrice(itemId: string, stallLevel: number, season = 1): numbe
   if (it.kind === "produce") return Math.round(PRODUCE_PRICE[it.id] * stall);
   if (it.kind === "product") return Math.round(RECIPES[it.id].price * stall);
   const base = SELL_BASE[CROPS[it.cropId].rarity];
-  return Math.round(base * QUALITY_PRICE[it.quality] * Math.min(it.mult, WEATHER_PRICE_CAP) * stall * season);
+  const price = Math.round(
+    base * QUALITY_PRICE[it.quality] * Math.min(it.mult, WEATHER_PRICE_CAP) * stall * season,
+  );
+  return it.sparkle ? SPARKLE.priceMult * price : price;
 }
 
 /** A daily order's coins for `qty` of a crop. */

@@ -11,7 +11,14 @@ import { Sheet } from "@/components/today/BlockSheet";
 import { Button } from "@/components/ui/Button";
 import type { BlockKey } from "@/content/blocks";
 import { STARTER_CROPS, type CropId } from "@/content/crops";
-import { oneMissFromDeath, oneMissFromWeeds, type PlotView } from "@/lib/game";
+import {
+  oneMissFromDeath,
+  oneMissFromWeeds,
+  plotSparkleInput,
+  type PlotView,
+  type SparkleAccount,
+} from "@/lib/game";
+import { SparkleLine } from "./SparkleLine";
 
 /** Seed picker: seeds you own (from capsules) first, then the free starter seeds — as pictures. */
 function SeedPicker({
@@ -76,8 +83,11 @@ export function PlotSheet({
   onHarvest,
   onClose,
   untracked = false,
+  sparkle = null,
 }: {
   slot: BlockKey;
+  /** The account's side of the sparkle chance (null before the sparkle migration: no line). */
+  sparkle?: SparkleAccount | null;
   /** This block isn't tracked (rule B): the plot grows on every kept day. */
   untracked?: boolean;
   plot: PlotView | undefined;
@@ -201,6 +211,14 @@ export function PlotSheet({
             ))}
           </ul>
         </div>
+      )}
+
+      {sparkle && stage !== "dead" && (
+        <SparkleLine
+          input={plotSparkleInput(plot, sparkle)}
+          ready={stage === "ready"}
+          untracked={untracked}
+        />
       )}
 
       <div className="mt-4">

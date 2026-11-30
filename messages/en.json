@@ -309,7 +309,43 @@
       "error": "Couldn't move it. Try again."
     },
     "untrackedPlot": "You're not tracking {block}, so this plot grows on every day you press I'm up on time or do the Night ritual (normal quality).",
-    "untrackedLink": "Blocks I track"
+    "untrackedLink": "Blocks I track",
+    "sparkle": {
+      "chance": "Sparkle chance {n}%",
+      "sure": "This harvest will sparkle",
+      "why": "Why?",
+      "less": "Hide",
+      "what": "A sparkle crop sells for 3×. The chance grows with what this crop grew through:",
+      "part": {
+        "base": "Everyone starts at",
+        "first10": "First 10 min on {n, plural, one {# day} other {# days}}",
+        "weather": "Weather on {n, plural, one {# day} other {# days}}",
+        "perfect": "A Perfect day (rainbow)",
+        "streak": "{n}-day streak",
+        "thumb": "Som's green thumb",
+        "dust": "Sparkle dust from the morning pat"
+      },
+      "rules": "Up to {cap}%. No sparkle for a long time? One is sure within {left, plural, one {# harvest} other {# harvests}}.",
+      "hintFirst10": "Do this block's first 10 minutes: +1% a day.",
+      "hintPerfect": "A Perfect day while it grows: +2%.",
+      "hintStreak": "Keep a 7-day streak: +1%.",
+      "pop": "Sparkle {crop}!",
+      "popPrice": "Sells for 3× at the market",
+      "firstKind": "New in your sparkle dex: +{n} coins",
+      "name": "Sparkle {crop}",
+      "dexMark": "Sparkle found ×{n}",
+      "dexHint": "Sparkle crops you have found. Each new kind gives {n} coins.",
+      "pat": "Pat Som",
+      "patLabel": "Pat Som good morning (once a day)",
+      "patDust": "Som found sparkle dust: +2% sparkle chance on your next harvest.",
+      "patCoins": "Som found {n} coins for you.",
+      "dexTitle": "Sparkle crops",
+      "dexNone": "None yet. Any crop can come out sparkling at harvest.",
+      "patError": "Couldn't reach Som. Try again.",
+      "patHint": "Som may have a small gift for you.",
+      "popValue": "Sells for {n} coins at the market (3×)",
+      "hintDust": "Pat Som in the morning: sparkle dust can add +2%."
+    }
   },
   "crops": {
     "radish": "Radish",
@@ -1258,6 +1294,12 @@
       "upgrade": "{name}, level {n}",
       "decor": "{item} for your farm",
       "build": "The {name}"
+    },
+    "sparkle": {
+      "merchantTitle": "Travelling merchant",
+      "merchantHint": "Wants one sparkle crop today, any kind.",
+      "merchantOrder": "1 sparkle crop",
+      "merchantTakes": "Takes your {item} (sells for {n})"
     }
   },
   "story": {

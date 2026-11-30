@@ -67,3 +67,33 @@ export const STAR_QUALITY_BONUS = 0.05;
 
 /** Giant crop (SPEC §8.2): chance per day that 3 ready, adjacent, all-successful plots merge. */
 export const GIANT_MERGE_CHANCE = 1 / 3;
+
+/**
+ * Sparkle crops (Minnie OK 2026-11-27): a rare shiny harvest, rolled on the server at harvest.
+ * The chance grows with real habits while the crop grew; mirrored in SQL `_sparkle_chance`.
+ */
+export const SPARKLE = {
+  base: 0.02,
+  /** Per growing day with the block's first-10 done (the fertilizer). */
+  perFirst10Day: 0.01,
+  /** Per growing day that picked up weather (the watering). */
+  perWeatherDay: 0.005,
+  /** The crop grew through a Perfect day (rainbow weather). */
+  perfect: 0.02,
+  /** A streak of at least `streakMin` days at harvest. */
+  streakMin: 7,
+  streak: 0.01,
+  /** Som's green thumb: every `thumbEvery` harvests, up to `thumbMax`. */
+  thumbEvery: 25,
+  thumbStep: 0.005,
+  thumbMax: 0.03,
+  /** Sparkle dust from the morning pat: the next harvest only. */
+  dust: 0.02,
+  cap: 0.15,
+  /** This many harvests in a row without a sparkle guarantees the next one. */
+  pity: 40,
+  /** Market price multiplier. */
+  priceMult: 3,
+  /** Coins for the first sparkle of each crop (the sparkle Seed-dex). */
+  firstOfKindCoins: 20,
+} as const;

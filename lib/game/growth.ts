@@ -100,6 +100,7 @@ export function simulatePlot(p: Planting, days: readonly DayFacts[]): PlotView {
       const rate = log ? checklistRate(log) : null;
       if (rate !== null) record.checklistRates.push(rate);
       for (const m of todayWeather) mutations.add(m);
+      if (todayWeather.length > 0) record.weatherDays = (record.weatherDays ?? 0) + 1;
       if (growthDays >= crop.growDays) {
         status = "ready";
         readyOn = day.date;

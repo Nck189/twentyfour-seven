@@ -32,7 +32,8 @@ export function useGacha() {
         client.from("game_state").select("tickets, pity, essence").maybeSingle(),
         client.from("seed_dex").select("crop_id, count, star"),
         client.from("inventory").select("item_id, qty").like("item_id", "seed:%"),
-        client.from("inventory").select("item_id").like("item_id", "crop:%").limit(1),
+        // A sparkle counts too: a first harvest can be one (G7 SPK S4-7).
+        client.from("inventory").select("item_id").or("item_id.like.crop:%,item_id.like.sparkle:%").limit(1),
       ]);
       if (cancelled || gs.error || dex.error || inv.error) return;
       const seeds: GachaState["seeds"] = {};

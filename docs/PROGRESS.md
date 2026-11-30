@@ -1,14 +1,15 @@
 # PROGRESS — 24/7
 
-## Now (2026-11-27 Bangkok): flexibility + retention batch before the beta
-Minnie OK'd (after the 7-block flexibility and psychology analysis): "แก้ทั้งหมดเลยก่อนเบต้า". Plan, one PR at a time, each with a QC report:
-1. **Rule A** (`phase-rules`): the farm is hurt by missed days, not missed blocks; never miss twice. Migration `20261128000000`. G7 PASS.
-2. **Rules B + C** (`phase-blocks`): choose the blocks you track (dated, from the next day); stretch the current block; "Not today" on the next one. Migration `20261128010000`. G7 PASS.
-3. **G + D** (`phase-plan`): the Night ritual's plan step is one question; one-line Thai/English appointments; morning check; Close skipped when empty. No migration.
-4. **E + F** (`phase-tone`): gentler wording; pilot health on `/admin/retention`; weekly "felt like a chore?" pulse. No migration.
-- Minnie before each migration PR merges: `npx supabase db push --remote` from the PR branch. After the batch: re-record the Mac visual baselines, then `npm run qc:prod`.
+## Now (2026-11-30 Bangkok): flexibility batch and sparkle crops, before the beta
+Minnie OK'd: "แก้ทั้งหมดเลยก่อนเบต้า". One PR at a time, each with G7 PASS:
+- ✅ A, farm hurt by missed days, not blocks: PR #41 merged (migration `20261128000000`).
+- ✅ B + C, choose the blocks you track; stretch or set aside the current block: PR #42 merged (migration `20261128010000`).
+- ✅ G + D, plan tomorrow in about 10 seconds; shorter ritual: PR #43 merged. It also fixed three after-midnight bugs from B + C (the "Starts tomorrow" badge now reads the wake-day).
+- 🔄 E + F, gentler wording; pilot health on `/admin/retention`: PR #44 (no migration).
+- Next: **sparkle crops** (`phase-sparkle`; G7 PASS, report `docs/qa/SPARKLE-report.md`). Migration `20261128020000`: Minnie runs `npx supabase db push --remote` from the PR branch before merging.
+- ⏳ **Minnie, after the batch:** re-record the Mac visual baselines (`npm run e2e:update`), then `npm run qc:prod`.
 
-## Now (2026-11-17 Bangkok)
+## Earlier (2026-11-17 Bangkok)
 - ✅ **M14 is merged** (PRs #23, #24, #25). Prod DB has every migration through `20261116000000` (Minnie's `migration list`, 2026-11-16). CI is steady: tests leave Today only after it settles (0 WebKit internal errors, about 26 min).
 - 🔄 **Review fixes** (`docs/REVIEW_FIX_PLAN.md`, from `docs/qa/PROJECT-REVIEW-2026-11-16.md`; Minnie: "ที่เหลือเอาตามเหมาะสมเลย"):
   - **Phase A** (shared pictures lead back, new app icon): PR #26, G7 PASS, CI running.
