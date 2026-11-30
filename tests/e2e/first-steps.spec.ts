@@ -25,9 +25,10 @@ test("FS-1 a new account: one step at a time; Show me lights the spot; doing it 
   await expectNoHorizontalScroll(page);
   // Show me → the farm, with an empty plot lit up.
   await card.getByRole("link", { name: "Show me" }).click();
-  await expect(page).toHaveURL(/\/farm\?coach=plant/);
   const lit = page.locator('[data-coach="plant"].coach-ring');
   await expect(lit).toHaveCount(1);
+  // Shown once: the hint leaves the address, so Back or a reload doesn't light it again.
+  await expect(page).toHaveURL(/\/farm$/);
   await lit.click();
   await page.getByRole("dialog").getByRole("button", { name: "Radish" }).click();
   // Back on Today: the next step.

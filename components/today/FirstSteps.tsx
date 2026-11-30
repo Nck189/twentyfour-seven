@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { SomArt } from "@/components/art/Som";
@@ -11,6 +12,10 @@ import { getSupabase } from "@/lib/supabase/client";
 import { firstStepsView, type FirstStepsData } from "@/lib/tips/firstSteps";
 
 const FOLD_KEY = "247-first-steps-folded";
+/** The step's link with a fresh number, so a second tap lights the ring again. */
+function withNonce(href: string): string {
+  return `${href}&n=${Date.now()}`;
+}
 /**
  * Folded on this device, for this account (it stores the account's start time, so another account
  * on the same phone starts open). A convenience, so browser storage is fine; open when unknown.
@@ -31,6 +36,7 @@ function readFolded(): string | null {
  */
 export function FirstSteps({ refresh = "" }: { refresh?: string }) {
   const t = useTranslations("firstSteps");
+  const router = useRouter();
   const [data, setData] = useState<FirstStepsData | null>(null);
   const [foldedFor, setFoldedFor] = useState(readFolded);
   const [tick, setTick] = useState(0);
@@ -42,6 +48,13 @@ export function FirstSteps({ refresh = "" }: { refresh?: string }) {
     document.addEventListener("visibilitychange", again);
     return () => document.removeEventListener("visibilitychange", again);
   }, []);
+  // Something done on Today: ask now and once more a moment later, when its save has landed (the
+  // first answer can come before an optimistic check-in reaches the server; G7 TUT R2 S4-5).
+  useEffect(() => {
+    if (!refresh) return;
+    const later = setTimeout(() => setTick((n) => n + 1), 2000);
+    return () => clearTimeout(later);
+  }, [refresh]);
   useEffect(() => {
     let cancelled = false;
     void getSupabase()
@@ -102,7 +115,12 @@ export function FirstSteps({ refresh = "" }: { refresh?: string }) {
             <p className="mt-1 text-xs font-bold text-primary">{t(`step.${step}.gives`)}</p>
             <Link
               href={FIRST_STEP_HREF[step]}
-              onClick={() => void logEvent("first_steps_go", { step })}
+              onClick={(e) => {
+                void logEvent("first_steps_go", { step });
+                // A fresh number per tap, so the ring lights again on a second tap.
+                e.preventDefault();
+                router.push(withNonce(FIRST_STEP_HREF[step]));
+              }}
               className="tap mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 font-bold text-on-primary"
             >
               {t("go")}

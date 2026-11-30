@@ -411,6 +411,7 @@ export function FarmView({
       <Tip
         id="capsule"
         when={!!gacha?.state && (gacha.state.tickets > 0 || Object.keys(gacha.state.dex).length > 0)}
+        done={!!gacha?.state && Object.keys(gacha.state.dex).length > 0}
         className="mt-3"
       />
       {sheet === "capsules" && gacha?.state && (

@@ -295,7 +295,9 @@ export function TodayScreen() {
       {/* The tutorial, by doing (Minnie 2026-11-30): after the welcome card is answered. */}
       {!onboarding.show && (
         <FirstSteps
-          refresh={`${wake?.event?.pressed_at ?? ""}|${today.nightDone}|${cur ? `${today.logFor(cur).started_at ?? ""}${today.logFor(cur).first10_at ?? ""}` : ""}`}
+          refresh={`${wake?.event ? 1 : 0}|${today.nightDone}|${
+            tl.blocks.filter((b) => today.logFor(b).started_at || today.logFor(b).first10_at).length
+          }`}
         />
       )}
       {!onboarding.show && <WelcomeBackCard />}

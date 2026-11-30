@@ -42,19 +42,18 @@ export function TipsCard() {
       <Button
         variant="ghost"
         className="ml-2"
-        disabled={!loaded || off}
+        aria-disabled={!loaded || off}
         onClick={() => {
+          if (!loaded || off) return;
           skipAll();
           setDone("off");
         }}
       >
         {t("skipAll")}
       </Button>
-      {done && (
-        <p role="status" className="mt-2 text-sm font-bold text-primary">
-          {done === "on" ? t("shownAgain") : t("turnedOff")}
-        </p>
-      )}
+      <p role="status" className="mt-2 text-sm font-bold text-primary">
+        {done === "on" ? t("shownAgain") : done === "off" || (loaded && off) ? t("turnedOff") : ""}
+      </p>
     </section>
   );
 }

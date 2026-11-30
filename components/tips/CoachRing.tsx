@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
 /** How long the ring glows (it also stops at the first tap on the thing). */
@@ -13,12 +13,17 @@ const GLOW_MS = 8000;
  * the step's card says when. Renders nothing.
  */
 function Ring() {
-  const step = useSearchParams().get("coach");
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const step = params.get("coach");
+  // A fresh number per "Show me" tap, so tapping it again lights the ring again.
+  const nonce = params.get("n");
   useEffect(() => {
     if (!step || !/^[a-z0-9]+$/.test(step)) return;
     let el: HTMLElement | null = null;
     let tries = 0;
-    let stop: (() => void) | null = null;
+
     // The page may still be loading its data: look for the target for a few seconds.
     const look = setInterval(() => {
       el = document.querySelector<HTMLElement>(`[data-coach="${step}"]`);
@@ -29,24 +34,21 @@ function Ring() {
       target.classList.add("coach-ring");
       const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-      // Done with the hint: Back or a reload doesn't light it again, and the next Show me does.
-      const url = new URL(window.location.href);
-      url.searchParams.delete("coach");
-      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      // Done with the hint: Back or a reload doesn't light it again (through the router, so it stays
+      // in step with the address bar). The ring keeps glowing until its timer or a tap.
+      const rest = new URLSearchParams(window.location.search);
+      rest.delete("coach");
+      rest.delete("n");
+      const q = rest.toString();
+      router.replace(`${pathname}${q ? `?${q}` : ""}`, { scroll: false });
       const off = () => target.classList.remove("coach-ring");
-      const timer = setTimeout(off, GLOW_MS);
+      setTimeout(off, GLOW_MS);
       target.addEventListener("click", off, { once: true });
-      stop = () => {
-        clearTimeout(timer);
-        target.removeEventListener("click", off);
-        off();
-      };
     }, 250);
-    return () => {
-      clearInterval(look);
-      stop?.();
-    };
-  }, [step]);
+    // Only the search stops: removing ?coach= right after lighting must not put the ring out.
+    return () => clearInterval(look);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- router/pathname: read once per tap
+  }, [step, nonce]);
   return null;
 }
 
