@@ -164,3 +164,28 @@ html[lang="th"] body {
 .machine-puff {
   animation: machine-puff 2.4s ease-out infinite;
 }
+
+/* "Show me" (First steps with Som): the thing to tap gets a rust ring inside a white halo, set off
+   from it. One of the two always stands out (G7 TUT R2 S2-1): the rust on light screens and the day
+   field (2.9:1 on leaf-light, and 4.4:1 against its own white halo), the white on dark screens and the night field (5:1). Farm tokens, no
+   black; it changes nothing of the target's own shape or position. */
+.coach-ring {
+  outline: 3px solid var(--art-rust-dark);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--art-white);
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  0%,
+  100% {
+    outline-offset: 3px;
+  }
+  50% {
+    outline-offset: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-ring {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tip } from "@/components/tips/Tip";
 import Link from "next/link";
 
 import { useTranslations } from "next-intl";
@@ -166,6 +167,7 @@ export function PlotSheet({
           )}
         </div>
       </div>
+      <Tip id="quality" when={stage !== "dead" && plot.record.days > 0} className="mx-0 mt-3" />
 
       {stage === "dead" && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">{t("dead")}</p>}
       {untracked && stage !== "dead" && (

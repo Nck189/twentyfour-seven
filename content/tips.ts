@@ -11,6 +11,11 @@ export const TIP_IDS = [
   "plan",
   "plots",
   "capsule",
+  // The confusion audit (Minnie 2026-11-30: "ถ้ามีอะไรที่น่างงอีก… ทำอะไรสักอย่าง"):
+  "weather",
+  "quality",
+  "market",
+  "seeddex",
 ] as const;
 export type TipId = (typeof TIP_IDS)[number];
 

@@ -1195,8 +1195,13 @@
       "streak": "Your streak: an \"I'm up\" in your window plus the Night ritual keeps it going. Scarecrows save a day that doesn't count.",
       "plan": "Plan any day here. Changes you make for one day never touch your usual kind of day.",
       "plots": "Each plot is one block of your day. Do the block and its crop grows; skipping one costs nothing. Weeds only come after 2 days in a row with check-ins but no on-time I'm up and no Night ritual.",
-      "capsule": "Tickets come from waking on time and the Night ritual. Spend them here for new seeds."
-    }
+      "capsule": "Tickets come from waking on time and the Night ritual. Spend them here for new seeds.",
+      "weather": "Weather comes from yesterday's habits: a Perfect day brings a rainbow. Crops that grow through weather sell for more and sparkle more often.",
+      "quality": "Quality follows how many of the crop's growing days had their first 10 minutes and checklist done, plus its stars. Growing days without them pull it down, and wilting (missed days) costs a step. Better quality sells for more.",
+      "market": "Daily orders pay half as much again as selling, plus a bonus. Each stall upgrade raises every price by 10%.",
+      "seeddex": "Every capsule seed you've found. Extra copies become shards: spend them to give a crop more stars, which lifts its quality."
+    },
+    "turnedOff": "Tips are off. Show them again any time here."
   },
   "welcomeBack": {
     "title": "Welcome back",
@@ -1889,5 +1894,52 @@
     "next": "Next: {block} {start}",
     "label": "Now: {block} until {end}, {left}. {next}. Open Today.",
     "labelLast": "Now: {block} until {end}, {left}. Open Today."
+  },
+  "firstSteps": {
+    "title": "First steps with Som",
+    "progress": "{done} of {total}",
+    "open": "Open",
+    "fold": "Fold",
+    "go": "Show me",
+    "listLabel": "All first steps",
+    "doneSr": " (done)",
+    "step": {
+      "plant": {
+        "short": "Plant",
+        "title": "Plant your first seed",
+        "body": "Tap the glowing empty plot and pick a seed. Each plot is one part of your day: it grows on the days you do that part.",
+        "gives": "You get: a crop that grows with your day"
+      },
+      "first10": {
+        "short": "First 10",
+        "title": "Do the first 10 minutes of this block",
+        "body": "Tap Start on the block you're in and do just its first 10 minutes. Small is the point: starting is the hard part.",
+        "gives": "You get: fertilizer for its plot (a better crop)"
+      },
+      "capsule": {
+        "short": "Capsule",
+        "title": "Open your first capsule",
+        "body": "You have a ticket. Spend it on the capsule machine on the farm for a new seed.",
+        "gives": "You get: a new seed for your Seed-dex"
+      },
+      "night": {
+        "short": "Night",
+        "title": "Tonight: the Night ritual",
+        "body": "From Down Time, two minutes: close today and say whether tomorrow is a usual day. The button shows up on Today then.",
+        "gives": "You get: a Night ticket, and a calm start tomorrow"
+      },
+      "wake": {
+        "short": "I'm up",
+        "title": "Tomorrow: tap \"I'm up\" on time",
+        "body": "Tap it the moment you leave the bed, inside your wake window.",
+        "gives": "You get: a Sunrise ticket, and your streak starts"
+      },
+      "harvest": {
+        "short": "Harvest",
+        "title": "Your first harvest",
+        "body": "When a crop is ripe its plot says so. Tap it to harvest, then sell it at the market or keep it.",
+        "gives": "You get: coins at the market (and maybe a sparkle)"
+      }
+    }
   }
 }

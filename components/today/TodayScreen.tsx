@@ -16,6 +16,7 @@ import { useToday } from "@/lib/today/useToday";
 import { sfx } from "@/lib/sound/sfx";
 import { NightRitual } from "@/components/night/NightRitual";
 import { WelcomeCard } from "@/components/onboarding/WelcomeCard";
+import { FirstSteps } from "@/components/today/FirstSteps";
 import { useOnboardingState } from "@/lib/onboarding/useOnboardingState";
 import { SetupRewardNotice, TodaySetupHint } from "@/components/setup/SetupCard";
 import { useSetupRewards } from "@/lib/setup/useSetupRewards";
@@ -291,6 +292,14 @@ export function TodayScreen() {
       <Tip id="streak" when={!!streak.view && tipsQuiet} />
       <FarmStrip data={farm.data} failed={farm.status === "error"} phase={skyPhaseFor(cur?.key)} />
       {onboarding.show && <WelcomeCard onLater={() => void onboarding.later()} />}
+      {/* The tutorial, by doing (Minnie 2026-11-30): after the welcome card is answered. */}
+      {!onboarding.show && (
+        <FirstSteps
+          refresh={`${wake?.event ? 1 : 0}|${today.nightDone}|${
+            tl.blocks.filter((b) => today.logFor(b).started_at || today.logFor(b).first10_at).length
+          }`}
+        />
+      )}
       {!onboarding.show && <WelcomeBackCard />}
       <ExamCard timeline={tl} />
 
@@ -341,12 +350,14 @@ export function TodayScreen() {
           ) : (
             <>
               <p className="font-bold text-primary">{tn("offer")}</p>
-              <Button onClick={() => setRitualOpen(true)}>{tn("start")}</Button>
+              <Button data-coach="night" onClick={() => setRitualOpen(true)}>
+                {tn("start")}
+              </Button>
             </>
           )}
         </section>
       )}
-      <Tip id="night" when={isNight && !today.nightDone && tipsQuiet} />
+      <Tip id="night" when={isNight && !today.nightDone && tipsQuiet} done={today.nightDone} />
 
       {showWake && today.wakeMissed && today.tomorrowWake && (
         // Signed up after today's wake window: tomorrow's "I'm up" instead (review fix C1).
@@ -363,7 +374,7 @@ export function TodayScreen() {
           onPress={today.actions.pressWake}
         />
       )}
-      <Tip id="wake" when={!!showWake && !today.wakeMissed && tipsQuiet} />
+      <Tip id="wake" when={!!showWake && !today.wakeMissed && tipsQuiet} done={!!wake?.event} />
       {wake?.event?.date === tl.date &&
         !today.nightTicketYesterday &&
         !today.firstDay &&
@@ -453,7 +464,11 @@ export function TodayScreen() {
           />
         </section>
       )}
-      <Tip id="first10" when={!!showCurrent && tipsQuiet} />
+      <Tip
+        id="first10"
+        when={!!showCurrent && tipsQuiet}
+        done={!!cur && !!(today.logFor(cur).started_at || today.logFor(cur).first10_at)}
+      />
 
       {next && (
         <NextLine

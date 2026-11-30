@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useTipsStore } from "@/lib/tips/useTips";
 
@@ -9,7 +9,15 @@ import { useTipsStore } from "@/lib/tips/useTips";
 export function TipsCard() {
   const t = useTranslations("tips");
   const showAgain = useTipsStore((s) => s.showAgain);
-  const [done, setDone] = useState(false);
+  // "Turn tips off" lives here now, not on every bubble (it invited skipping, Minnie 2026-11-30).
+  const skipAll = useTipsStore((s) => s.skipAll);
+  const load = useTipsStore((s) => s.load);
+  const loaded = useTipsStore((s) => s.loaded);
+  const off = useTipsStore((s) => s.off);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const [done, setDone] = useState<"on" | "off" | null>(null);
   const [busy, setBusy] = useState(false);
   return (
     <section id="tips" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface p-4 lg:mx-6">
@@ -23,7 +31,7 @@ export function TipsCard() {
           setBusy(true);
           try {
             await showAgain();
-            setDone(true);
+            setDone("on");
           } finally {
             setBusy(false);
           }
@@ -31,11 +39,21 @@ export function TipsCard() {
       >
         {t("showAgain")}
       </Button>
-      {done && (
-        <p role="status" className="mt-2 text-sm font-bold text-primary">
-          {t("shownAgain")}
-        </p>
-      )}
+      <Button
+        variant="ghost"
+        className="ml-2 aria-disabled:opacity-50"
+        aria-disabled={!loaded || off}
+        onClick={() => {
+          if (!loaded || off) return;
+          skipAll();
+          setDone("off");
+        }}
+      >
+        {t("skipAll")}
+      </Button>
+      <p role="status" className="mt-2 text-sm font-bold text-primary">
+        {done === "on" ? t("shownAgain") : done === "off" || (loaded && off) ? t("turnedOff") : ""}
+      </p>
     </section>
   );
 }

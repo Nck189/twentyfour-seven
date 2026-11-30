@@ -145,6 +145,7 @@ export function BlockCheckin({
         ) : (
           <Button
             variant="secondary"
+            data-coach="first10"
             onClick={() => {
               sfx.blockStart();
               void actions.start(block, new Date());
