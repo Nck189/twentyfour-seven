@@ -243,7 +243,11 @@ function MarketTab({ s, busy, run, m }: TabProps) {
   const so = m.season?.order ?? null;
   const ts = useTranslations("shop.sparkle");
   const tsp = useTranslations("farm.sparkle");
-  const sparkles = s.shelf.filter((x) => x.item.startsWith("sparkle:")).reduce((a, x) => a + x.qty, 0);
+  const sparkleRows = s.shelf.filter((x) => x.item.startsWith("sparkle:") && x.qty > 0);
+  const sparkles = sparkleRows.reduce((a, x) => a + x.qty, 0);
+  // The one the merchant takes: the server gives him the cheapest (G7 SPK S4-8 shows which).
+  const takes = [...sparkleRows].sort((a, b) => a.price - b.price || a.item.localeCompare(b.item))[0];
+  const takesIt = takes ? parseItem(takes.item) : null;
   const mo = s.sparkle_order ?? null;
   return (
     <>
@@ -263,6 +267,14 @@ function MarketTab({ s, busy, run, m }: TabProps) {
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold break-words">{ts("merchantOrder")}</span>
                     <span className="text-xs text-muted">{t("orderHave", { n: sparkles })}</span>
+                    {!mo.done && takes && takesIt?.kind === "crop" && (
+                      <span className="block text-xs text-muted">
+                        {ts("merchantTakes", {
+                          item: tsp("name", { crop: crops(takesIt.cropId) }),
+                          n: takes.price,
+                        })}
+                      </span>
+                    )}
                   </span>
                 </>
               }

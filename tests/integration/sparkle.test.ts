@@ -75,22 +75,94 @@ describe("sparkle crops (server)", () => {
     expect(price(item)).toBe(3 * price(plain)!);
   });
 
-  it("the merchant takes one sparkle for 100 coins on its days only, once; orders never spend sparkles", async () => {
-    const u = await newUser("spk-order");
-    await admin().from("inventory").insert({ user_id: u.id, item_id: "sparkle:radish:normal:100", qty: 2 });
-    const today: string = (await u.client.rpc("settle_days")).data.today;
-    const isDay = (await admin().rpc("_sparkle_order_day", { uid: u.id, d: today })).data as boolean;
-    const ms = (await u.client.rpc("market_status")).data as { sparkle_order: unknown };
-    if (!isDay) {
-      expect(ms.sparkle_order).toBeNull();
-      expect((await u.client.rpc("deliver_sparkle_order")).error?.message).toBe("no order today");
-      return;
+  it("the merchant takes one sparkle for 100 coins on its days only, once; never on other days", async () => {
+    // Make accounts until one has the merchant today and one hasn't (about 1 in 3 days each).
+    let on: { u: U; today: string } | null = null;
+    let off: { u: U; today: string } | null = null;
+    for (let i = 0; i < 40 && (!on || !off); i++) {
+      const u = await newUser(`spk-order-${i}`);
+      const today: string = (await u.client.rpc("settle_days")).data.today;
+      const isDay = (await admin().rpc("_sparkle_order_day", { uid: u.id, d: today })).data as boolean;
+      if (isDay && !on) on = { u, today };
+      if (!isDay && !off) off = { u, today };
     }
-    expect(ms.sparkle_order).toMatchObject({ coins: 100, done: false });
+    expect(on && off).toBeTruthy();
+    for (const x of [on!, off!])
+      await admin()
+        .from("inventory")
+        .insert({ user_id: x.u.id, item_id: "sparkle:radish:normal:100", qty: 2 });
+    // Not today: no order, and asking is refused.
+    expect(
+      ((await off!.u.client.rpc("market_status")).data as { sparkle_order: unknown }).sparkle_order,
+    ).toBeNull();
+    expect((await off!.u.client.rpc("deliver_sparkle_order")).error?.message).toBe("no order today");
+    // Today: one sparkle for 100 coins, once.
+    const u = on!.u;
+    expect(
+      ((await u.client.rpc("market_status")).data as { sparkle_order: unknown }).sparkle_order,
+    ).toMatchObject({
+      coins: 100,
+      done: false,
+    });
     const coins = (await gs(u)).coins;
-    expect((await u.client.rpc("deliver_sparkle_order")).error).toBeNull();
+    const d = await u.client.rpc("deliver_sparkle_order");
+    expect(d.error).toBeNull();
+    expect(d.data).toMatchObject({ earned: 100, item: "sparkle:radish:normal:100" });
     expect((await gs(u)).coins).toBe(coins + 100);
     expect((await u.client.rpc("deliver_sparkle_order")).error?.message).toBe("already delivered");
+    expect(
+      ((await u.client.rpc("market_status")).data as { sparkle_order: unknown }).sparkle_order,
+    ).toMatchObject({
+      done: true,
+    });
+    const left = (
+      await admin()
+        .from("inventory")
+        .select("qty")
+        .eq("user_id", u.id)
+        .eq("item_id", "sparkle:radish:normal:100")
+        .single()
+    ).data;
+    expect(left).toEqual({ qty: 1 });
+  });
+
+  it("daily and seasonal orders never take a sparkle crop", async () => {
+    const u = await newUser("spk-orders");
+    const ms = (await u.client.rpc("market_status")).data as {
+      orders: { slot: number; crop: string; qty: number }[];
+    };
+    const o = ms.orders[0]!;
+    // Plenty of that crop, but only as sparkles.
+    await admin()
+      .from("inventory")
+      .insert({ user_id: u.id, item_id: `sparkle:${o.crop}:normal:100`, qty: o.qty + 5 });
+    expect((await u.client.rpc("deliver_order", { p_slot: o.slot })).error).not.toBeNull();
+    expect((await u.client.rpc("deliver_seasonal_order")).error).not.toBeNull();
+    const inv = (
+      await admin().from("inventory").select("item_id, qty").eq("user_id", u.id).like("item_id", "sparkle:%")
+    ).data;
+    expect(inv).toEqual([{ item_id: `sparkle:${o.crop}:normal:100`, qty: o.qty + 5 }]);
+  });
+
+  it("events only the server writes can't be written by a client (G7 SPK S3-1)", async () => {
+    const u = await newUser("spk-events");
+    for (const type of [
+      "som_patted",
+      "sparkle_order_delivered",
+      "block_tracked_set",
+      "decor_placed",
+      "decor_stored",
+      "invite_claimed",
+      "invite_link_created",
+      "invite_paid",
+    ]) {
+      const { error } = await u.client.from("events").insert({ user_id: u.id, type, payload: {} });
+      expect(error, type).not.toBeNull();
+    }
+    // A client event still goes in.
+    expect(
+      (await u.client.from("events").insert({ user_id: u.id, type: "tip_dismissed", payload: {} })).error,
+    ).toBeNull();
   });
 
   it("the morning pat: needs a live I'm up today, once a day; gives dust or 5 coins", async () => {
@@ -130,6 +202,13 @@ describe("sparkle crops (server)", () => {
     const vBefore = await gs(v);
     expect((await v.client.rpc("pat_som")).data).toMatchObject({ gift: "dust", coins: 0 });
     expect(await gs(v)).toMatchObject({ sparkle_dust: true, coins: vBefore.coins });
+    // Dust already waiting (G7 SPK S3-2): a dust roll pays the coins instead of nothing.
+    await admin()
+      .from("game_state")
+      .update({ pat_on: addDays(vToday, -1) })
+      .eq("user_id", v.id);
+    expect((await v.client.rpc("pat_som")).data).toMatchObject({ gift: "coins", coins: 5 });
+    expect(await gs(v)).toMatchObject({ sparkle_dust: true, coins: vBefore.coins + 5 });
     // Clients can't write the counters or the dex.
     await u.client.from("game_state").update({ sparkle_since: 39, harvests: 999 }).eq("user_id", u.id);
     expect((await gs(u)).harvests).toBe(after.harvests);

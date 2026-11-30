@@ -4,6 +4,7 @@ import {
   plotSparkleInput,
   sparkleChance,
   sparkleParts,
+  sparkleHint,
   sparklePityLeft,
   type SparkleInput,
 } from "@/lib/game/sparkle";
@@ -88,5 +89,28 @@ describe("sparkle crops are kept out of the factory", () => {
       { item_id: "crop:radish:gold:100", qty: 1 },
     ];
     expect(stockOf({ crop: "radish", qty: 1 }, stock)).toBe(1);
+  });
+});
+
+describe("the one hint (G7 SPK S3-3)", () => {
+  const growing = { ready: false, untracked: false };
+  it("a growing crop: first 10 minutes, then a Perfect day, then the streak, then the pat", () => {
+    expect(sparkleHint(none, growing)).toBe("hintFirst10");
+    expect(sparkleHint({ ...none, first10Days: 1 }, growing)).toBe("hintPerfect");
+    expect(sparkleHint({ ...none, first10Days: 1, perfect: true }, growing)).toBe("hintStreak");
+    expect(sparkleHint({ ...none, first10Days: 1, perfect: true, streak: 7 }, growing)).toBe("hintDust");
+    expect(
+      sparkleHint({ ...none, first10Days: 1, perfect: true, streak: 7, dust: true }, growing),
+    ).toBeNull();
+  });
+  it("a ripe crop has stopped growing: only what counts at harvest", () => {
+    expect(sparkleHint(none, { ready: true, untracked: false })).toBe("hintStreak");
+    expect(sparkleHint({ ...none, streak: 9 }, { ready: true, untracked: false })).toBe("hintDust");
+  });
+  it("an untracked block's plot has no first 10 minutes to suggest", () => {
+    expect(sparkleHint(none, { ready: false, untracked: true })).toBe("hintPerfect");
+  });
+  it("nothing when the next harvest is sure", () => {
+    expect(sparkleHint({ ...none, sincePity: SPARKLE.pity - 1 }, growing)).toBeNull();
   });
 });

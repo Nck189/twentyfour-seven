@@ -213,7 +213,13 @@ export function PlotSheet({
         </div>
       )}
 
-      {sparkle && stage !== "dead" && <SparkleLine input={plotSparkleInput(plot, sparkle)} />}
+      {sparkle && stage !== "dead" && (
+        <SparkleLine
+          input={plotSparkleInput(plot, sparkle)}
+          ready={stage === "ready"}
+          untracked={untracked}
+        />
+      )}
 
       <div className="mt-4">
         {stage === "ready" && (

@@ -58,7 +58,9 @@ test("SPK-1 the plot shows its sparkle chance; Why? says what it's made of, brie
   await expect(sheet.getByRole("listitem").filter({ hasText: "Everyone starts at" })).toContainText("+2%");
   await expect(sheet.getByRole("listitem").filter({ hasText: "First 10 min on 1 day" })).toContainText("+1%");
   await expect(sheet.getByText("Up to 15%.")).toBeVisible();
-  await expect(sheet.getByText("A Perfect day while it grows: +2%.")).toBeVisible();
+  // Ripe: it has stopped growing, so the hint is what still counts at harvest (G7 SPK S3-3).
+  await expect(sheet.getByText("Keep a 7-day streak: +1%.")).toBeVisible();
+  await expect(sheet.getByText("A Perfect day while it grows: +2%.")).toHaveCount(0);
   await expectNoSeriousA11y(page);
   await expectTouchTargets(page);
   await expectNoHorizontalScroll(page);
@@ -91,6 +93,7 @@ test("SPK-2 a sparkle harvest: the moment says 3x and the dex coins; the shelf n
   // The travelling merchant comes about one day in three: when he's here, one tap sells it to him.
   const merchant = shop.getByRole("region", { name: "Travelling merchant" });
   if (await merchant.isVisible()) {
+    await expect(merchant.getByText(/^Takes your Sparkle Radish \(sells for \d+\)$/)).toBeVisible();
     await merchant.getByRole("button", { name: /Deliver/ }).click();
     await expect(merchant.getByText("Delivered")).toBeVisible();
     await expect(shop.getByRole("listitem", { name: "Sparkle Radish", exact: true })).toHaveCount(0);

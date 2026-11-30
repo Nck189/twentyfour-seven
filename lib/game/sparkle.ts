@@ -66,3 +66,24 @@ export function plotSparkleInput(
 export function sparklePityLeft(sincePity: number): number {
   return Math.max(1, SPARKLE.pity - sincePity);
 }
+
+export type SparkleHint = "hintFirst10" | "hintPerfect" | "hintStreak" | "hintDust";
+
+/**
+ * The one thing that would raise this plot's chance most, if any (G7 SPK S3-3). A ripe crop has
+ * stopped growing, so only what counts at harvest is suggested (the streak, the morning pat's
+ * dust); an untracked block's plot has no first 10 minutes to do.
+ */
+export function sparkleHint(
+  i: SparkleInput,
+  plot: { ready: boolean; untracked: boolean },
+): SparkleHint | null {
+  if (sparkleChance(i) >= 1) return null;
+  if (!plot.ready) {
+    if (!plot.untracked && i.first10Days === 0) return "hintFirst10";
+    if (!i.perfect) return "hintPerfect";
+  }
+  if (i.streak < SPARKLE.streakMin) return "hintStreak";
+  if (!i.dust) return "hintDust";
+  return null;
+}

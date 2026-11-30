@@ -85,7 +85,8 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select abs(hashtext(uid::text || ':' || d::text)) % 3 = 0
+  -- bigint first: abs() of the smallest integer hash would overflow (G7 SPK S4-5).
+  select abs(hashtext(uid::text || ':' || d::text)::bigint) % 3 = 0
 $$;
 revoke all on function public._sparkle_order_day(uuid, date) from public, anon, authenticated;
 grant execute on function public._sparkle_order_day(uuid, date) to service_role;
@@ -481,11 +482,14 @@ begin
     raise exception 'press I''m up first' using errcode = 'P0001';
   end if;
   select * into gs from public.game_state where user_id = uid for update;
-  if gs.pat_on is not distinct from today then
+  if gs.pat_on >= today then
     return jsonb_build_object('already', true);
   end if;
   -- The test hook keeps it repeatable in tests (rolls ≥ 0.3 = coins); real accounts: random().
   dust := coalesce((select roll from public.sparkle_test_rolls where user_id = uid), random()) < 0.3;
+  -- Dust doesn't stack (one +2% per harvest): with some already waiting, the gift is the coins
+  -- (G7 SPK S3-2), so a pat always gives something.
+  dust := dust and not coalesce(gs.sparkle_dust, false);
   update public.game_state
   set pat_on = today,
       sparkle_dust = sparkle_dust or dust,
@@ -498,3 +502,25 @@ begin
 end $$;
 revoke all on function public.pat_som() from public, anon;
 grant execute on function public.pat_som() to authenticated;
+
+-- Events only the server writes (G7 SPK S3-1): the sparkle ones, plus six that later migrations
+-- write but never added here (tracked blocks, farm yard, invites). No client code writes any of them.
+drop policy if exists "own rows: insert" on public.events;
+create policy "own rows: insert" on public.events for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and type not in ('ticket_granted', 'wake_pressed', 'wake_backfilled', 'night_ritual_completed',
+                     'gacha_pull', 'coins_granted', 'essence_granted', 'egg_hatched', 'harvest',
+                     'seed_planted', 'decor_bought', 'star_up', 'unlock_granted',
+                     'exercise_logged', 'animal_petted', 'produce_collected', 'animal_fed',
+                     'days_settled', 'weekly_review_done',
+                     'produce_sold', 'seed_bought', 'ticket_exchanged', 'upgrade_bought',
+                     'order_delivered', 'reward_redeemed',
+                     'seasonal_order_delivered', 'wish_floated', 'story_seen',
+                     'cafe_order', 'cafe_card', 'coffee_answered', 'coffee_cup_added',
+                     'push_subscribed', 'ics_link_made',
+                     'share_link_made', 'share_link_off', 'booking_requested', 'booking_answered',
+                     'machine_bought', 'machine_upgraded', 'job_started', 'jobs_collected',
+                     'decor_placed', 'decor_stored', 'invite_link_created', 'invite_claimed', 'invite_paid',
+                     'block_tracked_set', 'som_patted', 'sparkle_order_delivered')
+  );

@@ -343,7 +343,8 @@
       "dexNone": "None yet. Any crop can come out sparkling at harvest.",
       "patError": "Couldn't reach Som. Try again.",
       "patHint": "Som may have a small gift for you.",
-      "popValue": "Sells for {n} coins at the market (3×)"
+      "popValue": "Sells for {n} coins at the market (3×)",
+      "hintDust": "Pat Som in the morning: sparkle dust can add +2%."
     }
   },
   "crops": {
@@ -1297,7 +1298,8 @@
     "sparkle": {
       "merchantTitle": "Travelling merchant",
       "merchantHint": "Wants one sparkle crop today, any kind.",
-      "merchantOrder": "1 sparkle crop"
+      "merchantOrder": "1 sparkle crop",
+      "merchantTakes": "Takes your {item} (sells for {n})"
     }
   },
   "story": {

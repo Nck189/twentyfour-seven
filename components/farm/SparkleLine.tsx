@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { SparkleIcon } from "@/components/art/farm/SparkleArt";
 import { SPARKLE } from "@/content/game";
-import { sparkleChance, sparkleParts, sparklePityLeft, type SparkleInput } from "@/lib/game";
+import { sparkleChance, sparkleHint, sparkleParts, sparklePityLeft, type SparkleInput } from "@/lib/game";
 
 const pct = (n: number) => Math.round(n * 1000) / 10;
 
@@ -13,22 +13,24 @@ const pct = (n: number) => Math.round(n * 1000) / 10;
  * is made of, one short line per part, and one hint for what would raise it. The server rolls
  * against the same number (harvest-parity test).
  */
-export function SparkleLine({ input }: { input: SparkleInput }) {
+export function SparkleLine({
+  input,
+  ready = false,
+  untracked = false,
+}: {
+  input: SparkleInput;
+  /** Ripe: it has stopped growing, so the hint is only what counts at harvest. */
+  ready?: boolean;
+  /** An untracked block's plot: no first 10 minutes to suggest. */
+  untracked?: boolean;
+}) {
   const t = useTranslations("farm.sparkle");
   const [open, setOpen] = useState(false);
   const id = useId();
   const chance = sparkleChance(input);
   const sure = chance >= 1;
   const parts = sparkleParts(input);
-  const hint = !sure
-    ? input.first10Days === 0
-      ? "hintFirst10"
-      : !input.perfect
-        ? "hintPerfect"
-        : input.streak < SPARKLE.streakMin
-          ? "hintStreak"
-          : null
-    : null;
+  const hint = sparkleHint(input, { ready, untracked });
   return (
     <div className="mt-3 rounded-xl bg-surface-2">
       <button

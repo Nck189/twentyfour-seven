@@ -58,7 +58,20 @@ export function HarvestPop({
   const from = <T,>(v: T): T | false => (still ? false : v);
   return (
     <AnimatePresence>
+      {sparkle && (
+        // Outside the "Close" button, whose label would hide it from screen readers (G7 SPK S4-9).
+        <p key="sr" role="status" className="sr-only">
+          {[
+            ts("pop", { crop }),
+            value !== undefined ? ts("popValue", { n: value }) : ts("popPrice"),
+            firstKindCoins !== undefined ? ts("firstKind", { n: firstKindCoins }) : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </p>
+      )}
       <motion.button
+        key="pop"
         type="button"
         aria-label={tc("close")}
         onClick={onDone}
@@ -135,7 +148,7 @@ export function HarvestPop({
         </motion.p>
         {sparkle && (value === undefined || firstKindCoins !== undefined) && (
           <motion.p
-            role="status"
+            aria-hidden="true"
             className="text-center text-sm font-bold text-primary"
             initial={from({ opacity: 0 })}
             animate={{ opacity: 1 }}
