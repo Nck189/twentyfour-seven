@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BATCH, deliver, type DueRow } from "../../supabase/functions/push-send/deliver";
+import { BATCH, deliver, tagFor, type DueRow } from "../../supabase/functions/push-send/deliver";
 
 const row = (user: string, ref: string, endpoint: string): DueRow => ({
   user_id: user,
@@ -57,7 +57,7 @@ describe("push sender core (M11)", () => {
     expect(r).toEqual({ sent: rows.length - 1, gone: 0, failed: 1 });
   });
 
-  it("the payload opens Today and is tagged by reminder (a repeat replaces, never stacks)", async () => {
+  it("the payload opens Today and is tagged by block (a newer one for the block replaces, never stacks)", async () => {
     let payload = "";
     await deliver([row("u", "block_start:d:focus", "https://p/x")], {
       send: async (_s, p) => void (payload = p),
@@ -66,8 +66,16 @@ describe("push sender core (M11)", () => {
     expect(JSON.parse(payload)).toEqual({
       title: "Focus starts now",
       body: "Open the thesis doc",
-      tag: "block_start:d:focus",
+      tag: "block:d:focus",
       url: "/today",
     });
+  });
+
+  it("Block Clock: a block's start, 10 min left and halfway share a slot; anchors keep their own", () => {
+    expect(tagFor("block_start:2026-12-01:work")).toBe("block:2026-12-01:work");
+    expect(tagFor("ending:2026-12-01:work")).toBe("block:2026-12-01:work");
+    expect(tagFor("halfway:2026-12-01:work")).toBe("block:2026-12-01:work");
+    expect(tagFor("wake:2026-12-01")).toBe("wake:2026-12-01");
+    expect(tagFor("night:2026-12-01")).toBe("night:2026-12-01");
   });
 });

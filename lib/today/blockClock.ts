@@ -48,13 +48,19 @@ export function storyBusyAt(blocks: readonly SavedBlock[], now: Date): boolean {
   return t >= last && t < last + STALE_WAIT_MS;
 }
 
-type BlockClockState = { blocks: SavedBlock[]; save: (blocks: SavedBlock[]) => void };
+type BlockClockState = {
+  blocks: SavedBlock[];
+  /** The account's timezone, for the times the Now bar shows (null before Today saved a day). */
+  timezone: string | null;
+  save: (blocks: SavedBlock[], timezone?: string) => void;
+};
 
 export const useBlockClock = create<BlockClockState>()(
   persist(
     (set) => ({
       blocks: [],
-      save: (blocks) => set({ blocks }),
+      timezone: null,
+      save: (blocks, timezone) => set((s) => ({ blocks, timezone: timezone ?? s.timezone })),
     }),
     { name: "247-block-clock", storage: createJSONStorage(() => localStorage) },
   ),

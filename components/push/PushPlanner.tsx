@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { planPushes, type PushBlock } from "@/lib/push/schedule";
+import { planItems, type PushT } from "@/lib/push/text";
 import { usePush } from "@/lib/push/usePush";
 import { addDays } from "@/lib/time";
 
@@ -16,12 +17,19 @@ export function PushPlanner({
   blocks,
   timezone,
   mode = "normal",
+  primary = true,
 }: {
   day: string;
   blocks: readonly PushBlock[];
   timezone: string;
   /** Vacation/Sick days get no block nudges (G7 R-M11-8). */
   mode?: "normal" | "vacation" | "sick";
+  /**
+   * The current day's planner. Only it falls back to the old upload before the migration: the old
+   * function replaces every upcoming reminder, so tomorrow's planner falling back too would wipe
+   * today's (G7 NOTI R2 S3-1).
+   */
+  primary?: boolean;
 }) {
   const t = useTranslations("push");
   const names = useTranslations("blocks");
@@ -45,25 +53,24 @@ export function PushPlanner({
       now: new Date(),
       mode,
     });
-    const items = plan.map((p) => {
-      const block = p.block ? names(`name.${p.block}`) : "";
-      const first10 = blocks.find((b) => b.key === p.block)?.first10 ?? "";
-      return {
-        ref: p.ref,
-        kind: p.kind,
-        day: p.day,
-        block: p.block,
-        fire_at: p.fireAt.toISOString(),
-        title: t(`title.${p.kind}`, { block }).slice(0, 80),
-        body: (p.kind === "block_start" || p.kind === "first10"
-          ? first10 || t(`body.${p.kind}`)
-          : t(`body.${p.kind}`)
-        ).slice(0, 200),
-      };
+    const items = planItems(plan, {
+      t: t as unknown as PushT,
+      blockName: (k) => names(`name.${k}`),
+      tz: timezone,
+      first10: (k) => blocks.find((b) => b.key === k)?.first10 ?? null,
     });
-    void getSupabase().rpc("set_push_schedule", { p_items: items });
+    // Only this day's reminders are replaced: tomorrow's, planned by the server overnight, stay.
+    void (async () => {
+      const client = getSupabase();
+      const r = await client.rpc("set_push_schedule", { p_items: items, p_day: day });
+      // Before the Block Clock migration: the one-argument version, without the new kinds.
+      if (r.error?.code === "PGRST202" && primary)
+        await client.rpc("set_push_schedule", {
+          p_items: items.filter((i) => i.kind !== "ending" && i.kind !== "halfway"),
+        });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the blocks
-  }, [state, prefs, day, key, timezone, mode]);
+  }, [state, prefs, day, key, timezone, mode, primary]);
 
   return null;
 }

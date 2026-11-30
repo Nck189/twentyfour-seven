@@ -294,6 +294,11 @@ export function useToday(now: Date) {
     () => (loaded && dayDate ? timelineFor(loaded.ctx, dayDate) : null),
     [loaded, dayDate],
   );
+  /** Tomorrow as planned now (its notifications are re-planned when tonight's plan changes). */
+  const tomorrow = useMemo(
+    () => (loaded && dayDate ? timelineFor(loaded.ctx, addDays(dayDate, 1)) : null),
+    [loaded, dayDate],
+  );
   /**
    * Which "I'm up" to show. Same rule as the server: the press belongs to the calendar date.
    * From 3 h before today's target the card is today's (button or result); before that it
@@ -824,6 +829,7 @@ export function useToday(now: Date) {
     /** The user's block settings (own first-10 choices live here). */
     blockSettings: loaded?.ctx.blocks ?? [],
     timeline,
+    tomorrow,
     dayDate,
     timezone: loaded?.ctx.timezone ?? DEFAULT_TZ,
     logFor,
