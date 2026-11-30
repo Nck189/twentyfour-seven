@@ -34,6 +34,9 @@ export type DayPlanRow = {
   };
 };
 
+/** The day_plans columns the engine reads (Today and the server's push planner). */
+export const DAY_PLAN_COLUMNS = "date, template_id, attending, bedtime_override, late_night, mode, overrides";
+
 export type DayContext = {
   timezone: string;
   blocks: BlockSetting[];

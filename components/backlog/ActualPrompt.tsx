@@ -21,7 +21,7 @@ export function ActualPrompt({
   return (
     <section
       aria-label={t("actual.title", { title: item.title })}
-      className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 rounded-[var(--radius-lg)] bg-surface-2 p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:w-96"
+      className="fixed inset-x-4 bottom-[calc(5.5rem+var(--now-bar,0px)+env(safe-area-inset-bottom))] z-30 rounded-[var(--radius-lg)] bg-surface-2 p-3 lg:right-6 lg:bottom-6 lg:left-auto lg:w-96"
     >
       <p className="mb-2 text-sm font-bold">{t("actual.title", { title: item.title })}</p>
       <p className="mb-2 text-xs text-muted">{t("actual.planned", { n: item.estimate_min })}</p>

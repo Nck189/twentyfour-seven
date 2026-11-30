@@ -4,7 +4,8 @@ import type { BlockSetting } from "@/content/blocks";
 import { addDays, DEFAULT_TZ, localDate } from "@/lib/time";
 import type { DayContext, DayPlanRow, TemplateRow } from "./day";
 
-export const DAY_PLAN_COLUMNS = "date, template_id, attending, bedtime_override, late_night, mode, overrides";
+export { DAY_PLAN_COLUMNS } from "./day";
+import { DAY_PLAN_COLUMNS } from "./day";
 
 /** Loads the engine context (settings, templates, day plans from `fromOffset` to `toOffset` days around today). */
 export async function loadDayContext(

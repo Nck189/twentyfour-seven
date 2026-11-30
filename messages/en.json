@@ -637,7 +637,8 @@
     },
     "backTo": "Back to More",
     "ambience": "Farm sounds",
-    "ambienceHint": "Birds by day, crickets at night, on the Farm tab."
+    "ambienceHint": "Birds by day, crickets at night, on the Farm tab.",
+    "soundSilentHint": "On iPhone, sounds follow the silent switch on the side."
   },
   "blocks": {
     "name": {
@@ -1511,13 +1512,15 @@
       "block_start": "Block starts",
       "first10": "First-10 nudge",
       "wake": "\"I'm up\" reminder",
-      "night": "Night ritual"
+      "night": "Night ritual",
+      "ending": "Time left"
     },
     "kindHint": {
-      "block_start": "When each block begins, with its first 10 minutes",
+      "block_start": "When a block begins: until when, and its first 10 minutes. The end of the block before it comes in the same one.",
       "first10": "10 min in, only if the block hasn't started",
       "wake": "10 min after your wake time, only if you haven't pressed it",
-      "night": "At Down Time, only if it isn't done yet"
+      "night": "At Down Time, only if it isn't done yet",
+      "ending": "10 min before a block of an hour or more ends, with what's next (and halfway in Full)"
     },
     "quiet": "Quiet hours",
     "quietHint": "No notifications between these times.",
@@ -1525,16 +1528,22 @@
     "quietTo": "To",
     "saveError": "Couldn't save. Try again.",
     "title": {
-      "block_start": "{block} starts now",
+      "block_start": "{block} · until {end}",
       "first10": "First 10 min of {block}?",
       "wake": "Good morning",
-      "night": "Night ritual time"
+      "night": "Night ritual time",
+      "transition": "{prev} done → {block} until {end}",
+      "ending": "{block}: {n} min left",
+      "halfway": "{block}: halfway there"
     },
     "body": {
-      "block_start": "Som is ready when you are. Tap to start.",
+      "block_start": "Tap to start when you're ready.",
       "first10": "Som says: just the first 10 minutes. Tap to start.",
       "wake": "Som is up and waiting. Tap \"I'm up\" when you're out of bed.",
-      "night": "Som is getting sleepy. Close today and plan tomorrow, about 5 minutes."
+      "night": "Som is getting sleepy. Close today and plan tomorrow, about 5 minutes.",
+      "first10Line": "First 10 min: {first10}",
+      "endingLast": "Ends at {end}.",
+      "halfway": "until {end}. A 2-minute stretch helps."
     },
     "icsName": "24/7 plan",
     "calTitle": "Calendar",
@@ -1546,7 +1555,20 @@
     "calRotate": "Make a new link",
     "calRotateHint": "The old link stops working.",
     "calError": "Couldn't get the link. Try again.",
-    "turnOnError": "Notifications are allowed, but this device couldn't be saved. Try again."
+    "turnOnError": "Notifications are allowed, but this device couldn't be saved. Try again.",
+    "next": "Next: {block} {start}–{end}",
+    "mode": "How often",
+    "modeHint": "Every notification says what's on now, until when, and what's next.",
+    "modes": {
+      "calm": "Calm",
+      "balanced": "Balanced",
+      "full": "Full"
+    },
+    "modeHints": {
+      "calm": "Only \"I'm up\", the Night ritual and Focus starting.",
+      "balanced": "Each block's start, a nudge if it hasn't started, and 10 min before long blocks end. About 4 a day when things go to plan.",
+      "full": "Everything in Balanced, plus Free time and halfway through long blocks."
+    }
   },
   "share": {
     "title": "Free times",
@@ -1859,5 +1881,13 @@
     "hint": "No plan from last night, and that's fine. Add an appointment if there is one; otherwise it's a usual day.",
     "nothing": "No, a usual day",
     "done": "That's all"
+  },
+  "nowBar": {
+    "until": "until {end}",
+    "leftClock": "{clock} left",
+    "leftHours": "{h} h {m} min left",
+    "next": "Next: {block} {start}",
+    "label": "Now: {block} until {end}, {left}. {next}. Open Today.",
+    "labelLast": "Now: {block} until {end}, {left}. Open Today."
   }
 }

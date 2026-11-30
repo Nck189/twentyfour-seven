@@ -54,12 +54,17 @@ self.addEventListener("push", (event) => {
     data = { title: event.data ? event.data.text() : "24/7" };
   }
   const title = typeof data.title === "string" && data.title ? data.title : "24/7";
+  // An empty tag with renotify would throw (G7 NOTI R2 S4-2): no tag, no renotify.
+  const tag = typeof data.tag === "string" && data.tag ? data.tag : undefined;
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === "string" ? data.body : "",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
-      tag: typeof data.tag === "string" ? data.tag : undefined,
+      tag,
+      // A block's notifications share a tag (Block Clock): the newer one replaces the older one, and
+      // still rings, buzzes and shows (otherwise a replacement is silent, G7 NOTI S2-2).
+      renotify: Boolean(tag),
       data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/today" },
     }),
   );

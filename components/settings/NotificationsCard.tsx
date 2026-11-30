@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { PUSH_KINDS, type PushPrefs } from "@/lib/push/schedule";
+import { Segmented } from "@/components/ui/Segmented";
+import { PUSH_KINDS, PUSH_MODES, type PushMode, type PushPrefs } from "@/lib/push/schedule";
 import { usePush } from "@/lib/push/usePush";
 import { Toggle } from "./SoundCard";
 
@@ -73,7 +74,20 @@ export function NotificationsCard() {
       )}
       {state === "on" && prefs && (
         <>
-          {PUSH_KINDS.map((k) => (
+          {/* Block Clock (Minnie OK 2026-11-30): how often, Balanced by default. */}
+          <div className="mb-3 flex flex-col gap-2">
+            <p className="font-bold">{t("mode")}</p>
+            <p className="text-sm text-muted">{t("modeHint")}</p>
+            <Segmented<PushMode>
+              label={t("mode")}
+              value={prefs.mode}
+              onChange={(mode) => void update({ ...prefs, mode })}
+              options={PUSH_MODES.map((m) => ({ value: m, label: t(`modes.${m}`) }))}
+            />
+            <p className="text-sm">{t(`modeHints.${prefs.mode}`)}</p>
+          </div>
+          {/* Calm sends no nudge and no "time left": their switches would do nothing (G7 NOTI S4). */}
+          {PUSH_KINDS.filter((k) => prefs.mode !== "calm" || (k !== "first10" && k !== "ending")).map((k) => (
             <Toggle
               key={k}
               label={t(`kind.${k}`)}
