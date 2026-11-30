@@ -41,7 +41,7 @@ export function TipsCard() {
       </Button>
       <Button
         variant="ghost"
-        className="ml-2"
+        className="ml-2 aria-disabled:opacity-50"
         aria-disabled={!loaded || off}
         onClick={() => {
           if (!loaded || off) return;

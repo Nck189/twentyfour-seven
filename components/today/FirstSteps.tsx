@@ -117,6 +117,8 @@ export function FirstSteps({ refresh = "" }: { refresh?: string }) {
               href={FIRST_STEP_HREF[step]}
               onClick={(e) => {
                 void logEvent("first_steps_go", { step });
+                // Open in a new tab (Cmd/Ctrl/Shift-click, middle click) stays a plain link.
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                 // A fresh number per tap, so the ring lights again on a second tap.
                 e.preventDefault();
                 router.push(withNonce(FIRST_STEP_HREF[step]));

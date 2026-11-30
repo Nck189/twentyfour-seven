@@ -5,6 +5,8 @@ import { Suspense, useEffect } from "react";
 
 /** How long the ring glows (it also stops at the first tap on the thing). */
 const GLOW_MS = 8000;
+/** One glow timer per element: a second "Show me" restarts it instead of being cut short. */
+const timers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
 
 /**
  * "Show me" (First steps with Som): a link with `?coach=<step>` lights up the element marked
@@ -42,7 +44,9 @@ function Ring() {
       const q = rest.toString();
       router.replace(`${pathname}${q ? `?${q}` : ""}`, { scroll: false });
       const off = () => target.classList.remove("coach-ring");
-      setTimeout(off, GLOW_MS);
+      const before = timers.get(target);
+      if (before) clearTimeout(before);
+      timers.set(target, setTimeout(off, GLOW_MS));
       target.addEventListener("click", off, { once: true });
     }, 250);
     // Only the search stops: removing ?coach= right after lighting must not put the ring out.

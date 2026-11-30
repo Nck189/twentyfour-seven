@@ -29,6 +29,11 @@ test("FS-1 a new account: one step at a time; Show me lights the spot; doing it 
   await expect(lit).toHaveCount(1);
   // Shown once: the hint leaves the address, so Back or a reload doesn't light it again.
   await expect(page).toHaveURL(/\/farm$/);
+  // Another tap on Show me lights it again (G7 TUT R2 S4).
+  await page.goto("/today");
+  await dismissNightOffer(page);
+  await card.getByRole("link", { name: "Show me" }).click();
+  await expect(page.locator('[data-coach="plant"].coach-ring')).toHaveCount(1);
   await lit.click();
   await page.getByRole("dialog").getByRole("button", { name: "Radish" }).click();
   // Back on Today: the next step.

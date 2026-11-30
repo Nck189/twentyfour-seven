@@ -167,7 +167,7 @@ html[lang="th"] body {
 
 /* "Show me" (First steps with Som): the thing to tap gets a rust ring inside a white halo, set off
    from it. One of the two always stands out (G7 TUT R2 S2-1): the rust on light screens and the day
-   field (3.1:1 on leaf-light), the white on dark screens and the night field (5:1). Farm tokens, no
+   field (2.9:1 on leaf-light, and 4.4:1 against its own white halo), the white on dark screens and the night field (5:1). Farm tokens, no
    black; it changes nothing of the target's own shape or position. */
 .coach-ring {
   outline: 3px solid var(--art-rust-dark);
