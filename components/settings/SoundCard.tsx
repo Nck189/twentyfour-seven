@@ -70,7 +70,8 @@ export function SoundCard() {
   return (
     <section id="sound" className="mx-4 mb-3 rounded-[var(--radius-lg)] bg-surface p-4 lg:mx-6">
       <h2 className="mb-2 text-lg font-bold">{t("soundTitle")}</h2>
-      <Toggle label={t("soundOn")} on={soundOn} hint={t("soundSilentHint")} onChange={changeSound} />
+      <Toggle label={t("soundOn")} on={soundOn} onChange={changeSound} />
+      <p className="-mt-1 mb-2 text-sm text-muted">{t("soundSilentHint")}</p>
       <Toggle
         label={t("autoQuiet")}
         hint={t("autoQuietHint")}
