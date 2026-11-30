@@ -131,21 +131,21 @@ export function SeedDexSheet({
 
 /** The sparkle dex (Minnie OK 2026-11-27): every crop kind found sparkling, any crop at all. */
 function SparkleDex({ dex }: { dex: Partial<Record<CropId, number>> }) {
-  const t = useTranslations("farm.sparkle");
+  const ts = useTranslations("farm.sparkle");
   const crops = useTranslations("crops");
   const found = CROP_IDS.filter((id) => (dex[id] ?? 0) > 0);
   return (
-    <section aria-label={t("dexTitle")} className="mt-5">
-      <h3 className="font-extrabold">{t("dexTitle")}</h3>
-      <p className="mb-2 text-sm text-muted">{t("dexHint", { n: SPARKLE.firstOfKindCoins })}</p>
+    <section aria-label={ts("dexTitle")} className="mt-5">
+      <h3 className="font-extrabold">{ts("dexTitle")}</h3>
+      <p className="mb-2 text-sm text-muted">{ts("dexHint", { n: SPARKLE.firstOfKindCoins })}</p>
       {found.length === 0 ? (
-        <p className="text-sm text-muted">{t("dexNone")}</p>
+        <p className="text-sm text-muted">{ts("dexNone")}</p>
       ) : (
         <ul className="grid grid-cols-4 gap-2">
           {found.map((id) => (
             <li
               key={id}
-              aria-label={`${t("name", { crop: crops(id) })}: ${t("dexMark", { n: dex[id] ?? 0 })}`}
+              aria-label={`${ts("name", { crop: crops(id) })}: ${ts("dexMark", { n: dex[id] ?? 0 })}`}
               className="flex min-h-11 flex-col items-center rounded-xl bg-surface-2 p-1"
             >
               <span className="relative h-12 w-12">
