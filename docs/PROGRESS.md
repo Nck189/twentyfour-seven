@@ -1,6 +1,15 @@
 # PROGRESS — 24/7
 
-## Now (2026-11-30 Bangkok): flexibility batch and sparkle crops, before the beta
+## Now (2026-11-30 Bangkok, evening): the deferred ideas, one PR at a time
+Minnie: "เอาตามที่แนะนำเลย ละก้ไอเดียที่เลื่อนไว้ทำเลยตามที่คิดว่าดี". The batch below is merged (#41–#47); her Mac baselines are in PR #48 and `qc:prod` passed on prod today. Plan, each with G7 PASS and a report:
+1. 🔄 **Seasonal crops stay seasonal** (STORY-R7, option a) + docs (push-plan log check, BUILD_PLAN status). Migration `20261203000000`.
+2. **Share:** a badge and a notification when someone asks for a time (R-M12-11).
+3. **Calendar import** from a calendar's secret iCal link (not Google sign-in; see DECISIONS).
+4. **Game batch:** Som's café brews from farm produce, the mooncake, factory product orders, sparkle crops in the yard.
+5. **Deferred S3/S4 sweep.**
+Not doing: a native Live Activity (needs a native iOS app; see DECISIONS).
+
+## Earlier (2026-11-30 Bangkok): flexibility batch and sparkle crops, before the beta
 Minnie OK'd: "แก้ทั้งหมดเลยก่อนเบต้า". One PR at a time, each with G7 PASS:
 - ✅ A, farm hurt by missed days, not blocks: PR #41 merged (migration `20261128000000`).
 - ✅ B + C, choose the blocks you track; stretch or set aside the current block: PR #42 merged (migration `20261128010000`).

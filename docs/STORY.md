@@ -51,6 +51,7 @@ There is one seasonal crop a month, but something new happens every two weeks:
 - **Days 1–14, planting season:** the crop's seed is sold in the seed shop and can drop from capsules.
 - **Days 15–end, seasonal market:** the crop sells at ×1.5 and has a special order.
 - **No FOMO:** a crop missed this year comes back next year. The Seed-dex gets a 12-slot "crop calendar" that says when each one returns.
+- **Seasonal stays seasonal (STORY-R7, Minnie OK 2026-11-30):** a seasonal seed plants only in its month (any day of it), and a seasonal plant regrows only until its month ends; the harvest after that is its last. A seed kept past its month waits for next year.
 
 Each month has **3 beats**, all directed by the same rules as above (one a day, calm moments, skippable). Gifts are granted by the server.
 1. **Opening (day 1):** Som introduces the crop.
