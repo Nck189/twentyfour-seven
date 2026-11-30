@@ -362,13 +362,14 @@ describe("push notifications (server)", () => {
     expect(await mine()).toEqual(["block_start:d:focus"]);
     // Full again; Work finished and Gradation set aside ("Not today"): theirs are moot.
     await admin().from("profiles").update({ push_mode: "full" }).eq("user_id", u.id);
-    for (const row of [
-      { user_id: u.id, date: day, block: "work", started_at: inMin(-90), closed_at: inMin(-1) },
-      { user_id: u.id, date: day, block: "gradation", planned_deviation: true },
-    ]) {
-      const r = await admin().from("block_logs").insert(row);
-      expect(r.error?.message).toBeUndefined();
-    }
+    const done = await admin()
+      .from("block_logs")
+      .insert({ user_id: u.id, date: day, block: "work", started_at: inMin(-90), closed_at: inMin(-1) });
+    expect(done.error?.message).toBeUndefined();
+    const aside = await admin()
+      .from("block_logs")
+      .insert({ user_id: u.id, date: day, block: "gradation", planned_deviation: true });
+    expect(aside.error?.message).toBeUndefined();
     expect(await mine()).toEqual(["block_start:d:focus", "block_start:d:free", "ending:d:free"]);
     // The "time left" switch covers halfway too.
     await admin().from("profiles").update({ push_ending: false }).eq("user_id", u.id);

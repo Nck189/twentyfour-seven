@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NowBar } from "./NowBar";
 import { useTipsStore } from "@/lib/tips/useTips";
 import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
@@ -46,7 +47,8 @@ export function AppShell({ children, side }: { children: ReactNode; side: ReactN
         ))}
       </nav>
 
-      <main className="safe-top mx-auto w-full max-w-2xl min-w-0 pb-[calc(76px+env(safe-area-inset-bottom))] lg:max-w-none lg:pb-0">
+      <main className="safe-top mx-auto w-full max-w-2xl min-w-0 pb-[calc(76px+var(--now-bar,0px)+env(safe-area-inset-bottom))] lg:max-w-none lg:pb-0">
+        <NowBar />
         {children}
       </main>
 

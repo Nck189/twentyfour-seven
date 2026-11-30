@@ -148,9 +148,10 @@ export function TodayScreen() {
         start: b.start.toISOString(),
         end: b.end.toISOString(),
       })),
+      today.timezone,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- blocksKey captures the block times
-  }, [blocksKey, saveBlocks]);
+  }, [blocksKey, saveBlocks, today.timezone]);
 
   if (!clock || today.status === "loading") {
     return (

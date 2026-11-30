@@ -3,6 +3,7 @@
 import { usePrefs } from "@/lib/store/prefs";
 import { RECIPES, type Note } from "./recipes";
 import { shouldPlay } from "./quiet";
+import { playOn } from "./resume";
 
 /**
  * Tiny WebAudio synth for short SFX (no audio files). iOS only allows audio after a user
@@ -22,8 +23,12 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
-/** Call once from any user gesture (done globally by SoundUnlock). */
-export function unlockAudio() {
+/** When the last tap happened: a sound right after one may wait for the context to resume. */
+let lastGesture = 0;
+
+/** Call from every user gesture and when the app comes back (SoundUnlock does both). */
+export function unlockAudio(gesture = true) {
+  if (gesture) lastGesture = Date.now();
   audio();
 }
 
@@ -50,10 +55,10 @@ function play(notes: Note[], essential = false) {
   )
     return;
   const ac = audio();
-  // Not running yet (no tap so far, or iOS interrupted it): drop the sound. Queued notes would
-  // all play at once on the next tap, late and in a pile (G7 F-1).
-  if (!ac || ac.state !== "running") return;
-  schedule(ac, notes);
+  if (!ac) return;
+  // Suspended (iOS backgrounded it) or interrupted (a call): right after a tap the sound waits for
+  // the resume; otherwise it's dropped, so nothing piles up to play late (G7 F-1).
+  void playOn(ac, () => schedule(ac, notes), { now: Date.now(), lastGesture });
 }
 
 function schedule(ac: AudioContext, notes: Note[]) {

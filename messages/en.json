@@ -637,7 +637,8 @@
     },
     "backTo": "Back to More",
     "ambience": "Farm sounds",
-    "ambienceHint": "Birds by day, crickets at night, on the Farm tab."
+    "ambienceHint": "Birds by day, crickets at night, on the Farm tab.",
+    "soundSilentHint": "On iPhone, sounds follow the silent switch on the side."
   },
   "blocks": {
     "name": {
@@ -1880,5 +1881,12 @@
     "hint": "No plan from last night, and that's fine. Add an appointment if there is one; otherwise it's a usual day.",
     "nothing": "No, a usual day",
     "done": "That's all"
+  },
+  "nowBar": {
+    "until": "until {end}",
+    "leftClock": "{clock} left",
+    "leftHours": "{h} h {m} min left",
+    "next": "Next: {block} {start}",
+    "label": "Now: {block} until {end}, {left}. {next}. Open Today."
   }
 }
