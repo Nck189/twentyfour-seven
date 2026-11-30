@@ -23,6 +23,7 @@ export function DayPushPlanners({ ctx, today }: { ctx: DayContext; today: string
             blocks={tl.blocks.filter((b) => !skip.includes(b.key))}
             timezone={ctx.timezone}
             mode={tl.mode}
+            primary={day === today}
           />
         );
       })}

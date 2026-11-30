@@ -157,24 +157,33 @@ export function usePush() {
         push_quiet_start: next.quietStart,
         push_quiet_end: next.quietEnd,
       };
+      let saved = next;
       let r = await client
         .from("profiles")
         .update({ ...base, push_ending: next.ending, push_mode: next.mode })
         .eq("user_id", auth.user.id);
-      // Before the Block Clock migration: the older switches still save.
-      if (r.error?.code === "PGRST204" || r.error?.code === "42703")
+      // Before the Block Clock migration: the older switches still save; the mode and "time left"
+      // can't yet, so they stay as they were instead of looking saved (G7 NOTI R2 S4-3).
+      if (r.error?.code === "PGRST204" || r.error?.code === "42703") {
         r = await client.from("profiles").update(base).eq("user_id", auth.user.id);
+        const prev = prefs ?? DEFAULT_PUSH_PREFS;
+        saved = { ...next, mode: prev.mode, ending: prev.ending };
+        if (!r.error && (next.mode !== prev.mode || next.ending !== prev.ending)) {
+          setPrefs(saved);
+          return false;
+        }
+      }
       if (!r.error) {
-        setPrefs(next);
+        setPrefs(saved);
         await client.from("events").insert({
           user_id: auth.user.id,
           type: "push_prefs_changed",
-          payload: { ...next },
+          payload: { ...saved },
         });
       }
       return !r.error;
     },
-    [client],
+    [client, prefs],
   );
 
   return { state, prefs, turnOn, turnOff, savePrefs };
