@@ -3,7 +3,7 @@
 ## Now (2026-11-30 Bangkok, evening): the deferred ideas, one PR at a time
 Minnie: "เอาตามที่แนะนำเลย ละก้ไอเดียที่เลื่อนไว้ทำเลยตามที่คิดว่าดี". The batch below is merged (#41–#47); her Mac baselines are in PR #48 and `qc:prod` passed on prod today. Plan, each with G7 PASS and a report:
 1. 🔄 **Seasonal crops stay seasonal** (STORY-R7, option a) + docs (push-plan log check, BUILD_PLAN status). Migration `20261203000000`.
-2. **Share:** a badge and a notification when someone asks for a time (R-M12-11).
+2. 🔄 **Share:** a badge and a notification when someone asks for a time (R-M12-11). Migration `20261204000000`; after merge, redeploy `push-send`.
 3. **Calendar import** from a calendar's secret iCal link (not Google sign-in; see DECISIONS).
 4. **Game batch:** Som's café brews from farm produce, the mooncake, factory product orders, sparkle crops in the yard.
 5. **Deferred S3/S4 sweep.**

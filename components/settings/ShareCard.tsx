@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { SpotArt } from "@/components/art/Spots";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { freeDaysFromContext } from "@/lib/share/compute";
 import { slotFits, slotsText, type DayFree } from "@/lib/share/freebusy";
@@ -10,6 +10,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { SITE_HOST, siteUrl } from "@/content/site";
 import { textPicture as slotsImage } from "@/lib/share/picture";
 import { loadDayContext } from "@/lib/today/loadContext";
+import { REQUESTS_CHANGED } from "@/lib/share/usePendingRequests";
 
 type Request = {
   id: string;
@@ -46,6 +47,17 @@ export function ShareCard() {
   const [loaded, setLoaded] = useState(false);
 
   const [inboxFailed, setInboxFailed] = useState(false);
+  // A notification's tap opens /more/sharing#requests: once the inbox has loaded (after the
+  // browser's own fragment scroll), bring it into view (G7 BOOK-3).
+  const scrolledToInbox = useRef(false);
+  useEffect(() => {
+    if (!pending || scrolledToInbox.current || window.location.hash !== "#requests") return;
+    scrolledToInbox.current = true;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("requests")
+      ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  }, [pending]);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
@@ -181,6 +193,7 @@ export function ShareCard() {
       const x = await getSupabase().rpc("answer_booking", { p_id: r.id, p_accept: accept });
       if (x.error) throw x.error;
       reload();
+      window.dispatchEvent(new Event(REQUESTS_CHANGED));
       return accept ? t("accepted", { name: r.name }) : t("declined", { name: r.name });
     });
   /** Why a pending request can't be accepted any more (it would re-flow the day; R-M12-4/-7). */
@@ -300,7 +313,9 @@ export function ShareCard() {
           </button>
         </div>
       ) : (
-        <h3 className="mt-4 mb-2 font-bold">{t("inbox", { n: pending ? pending.length : "…" })}</h3>
+        <h3 id="requests" className="mt-4 mb-2 scroll-mt-4 font-bold">
+          {t("inbox", { n: pending ? pending.length : "…" })}
+        </h3>
       )}
       {pending && pending.length === 0 && (
         <div className="flex items-center gap-3">

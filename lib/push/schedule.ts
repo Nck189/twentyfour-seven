@@ -21,6 +21,8 @@ export type PushMode = (typeof PUSH_MODES)[number];
 
 export type PushPrefs = Record<(typeof PUSH_KINDS)[number], boolean> & {
   mode: PushMode;
+  /** Someone asked for a time on the share link (sent by the server, not planned). */
+  booking: boolean;
   /** Local "HH:MM"; both set = no pushes from start until end (may wrap midnight). */
   quietStart: string | null;
   quietEnd: string | null;
@@ -32,6 +34,7 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   wake: true,
   night: true,
   mode: "balanced",
+  booking: true,
   quietStart: null,
   quietEnd: null,
 };

@@ -54,3 +54,10 @@ First, as for every migration PR: `npx supabase db push --remote` from the PR br
    - **200**: it ran. A "push plan failed for a user" message in the Messages column means one person's plan failed; the others are planned.
    - **401**: `CRON_SECRET` is missing for Production (a Development-only variable doesn't count).
    - **503**: `SUPABASE_SERVICE_ROLE_KEY` is missing.
+
+## After the time-request notifications (migration `20261204000000`)
+1. Before merging, from the PR branch: `npx supabase db push --remote`.
+2. After merging, redeploy the sender once more (a tap on a time request now opens the requests inbox):
+   ```bash
+   npx supabase functions deploy push-send
+   ```
