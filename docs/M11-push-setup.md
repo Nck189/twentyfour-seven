@@ -50,4 +50,7 @@ First, as for every migration PR: `npx supabase db push --remote` from the PR br
    - `CRON_SECRET`: Vercel → Settings → Environment Variables. If it isn't there, add any long random string (e.g. from `openssl rand -hex 32`) for Production, then redeploy. Vercel sends it to the cron by itself.
    - `SUPABASE_SERVICE_ROLE_KEY`: set for M12 sharing.
 
-   Check it once after the next 21:00: Vercel → Logs, filter `/api/push-plan`; it answers `{"ok":true,"users":N,"planned":M,…}`.
+   Check it once after the next 21:00, or right away with Vercel → Settings → Cron Jobs → **Run** next to `/api/push-plan` (running it again is safe: each run replaces that day's plan). On the Hobby plan a cron starts at any minute within its hour, so the 21:00 run may come as late as 21:59. Then open Vercel → Logs, switch to **Request Logs** (Runtime Logs stay empty, because the route logs nothing when it works) and search `/api/push-plan`:
+   - **200**: it ran. A "push plan failed for a user" message in the Messages column means one person's plan failed; the others are planned.
+   - **401**: `CRON_SECRET` is missing for Production (a Development-only variable doesn't count).
+   - **503**: `SUPABASE_SERVICE_ROLE_KEY` is missing.

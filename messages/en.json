@@ -345,7 +345,12 @@
       "patHint": "Som may have a small gift for you.",
       "popValue": "Sells for {n} coins at the market (3×)",
       "hintDust": "Pat Som in the morning: sparkle dust can add +2%."
-    }
+    },
+    "seasonPlantIn": "Plants in {month}",
+    "seasonRegrowsUntil": "Regrows after each harvest until the end of {month}.",
+    "seasonLastHarvest": "Its season is over, so this harvest is its last. Its seed comes back next {month}.",
+    "seedWaits": "{seed}. Plants in {month}",
+    "seasonRefused": "Its season has ended, so it can't be planted now. The seed stays for next year."
   },
   "crops": {
     "radish": "Radish",
@@ -1284,7 +1289,7 @@
     "levelOf": "Level {n} of {max}",
     "season": {
       "seedTitle": "Seasonal seed · planting season",
-      "seedHint": "Only on days 1–14 of its month. Missed it? It comes back next year.",
+      "seedHint": "Only on days 1–14 of its month. Plant it by the end of the month. Missed it? It comes back next year.",
       "marketTitle": "Seasonal market · {crop}",
       "marketHint": "{crop} sells for ×1.5 until the month ends, and there's one special order.",
       "order": "Special order: {crop} × {n}",

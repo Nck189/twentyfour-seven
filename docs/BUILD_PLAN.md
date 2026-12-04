@@ -256,22 +256,28 @@ Then run the playtest pilot in `docs/PLAYTEST_PLAN.md`: 4 simulated personas × 
 Run `docs/PLAYTEST_PLAN.md` in full: 8 simulated personas × 21 in-app days on the real app (local only). It ends in a ranked change list "to make it easy, sticky and hard to quit". Present it to Minnie; build nothing from it without her OK.
 
 ## Status
-- [x] M0 — ✅ 2026-11-02 · `docs/qa/M0-report.md` · live on prod
-- [ ] M1 — G1–G7 ✅ (G7 re-review 3 PASS 2026-11-03) · `docs/qa/M1-report.md` · final ✅ once PR #5 is merged and `db push --remote` puts the R-M1-4 fix on prod
+**As of 2026-11-30:** every milestone below is merged. The prod DB has every migration through `20261202000000` (Minnie runs `db push --remote` before each migration PR merges). G6 `qc:prod` passed on prod on 2026-11-30. The Mac visual baselines (G3) were re-recorded the same day (PR #48). The deferred items stay listed per milestone; the ones being built now are in `docs/PROGRESS.md`.
+
+- [x] M0 — ✅ 2026-11-02 · `docs/qa/M0-report.md`
+- [x] M1 — ✅ (G7 re-review 3 PASS) · `docs/qa/M1-report.md`
 - [x] M2 — ✅ 2026-11-02 · `docs/qa/M2-report.md` · deferred: M2-F2 (S3), M2-F4/F5 (S4); open spec question M2-F3
-- [ ] M3 — G1, G2, G4, G5, G7 ✅ · `docs/qa/M3-report.md` · left: G3 (Mac visual baselines + rubric), G6 re-run on prod after the db push · deferred S3: R-M3-5..14, R4-1, R4-3
-- [ ] M4 — G1, G2, G4, G5, G7 ✅ · `docs/qa/M4-report.md` · left: G3 (Mac), G6 re-run · deferred: seed planting → M6 (R4-2 fixed)
-- [ ] M5 — G1, G2, G4, G5, G7 ✅ · `docs/qa/M5-report.md` · left: G3 (Mac), G6 re-run · deferred S3: R-M5-6..11
-- [ ] M6 — G1, G2, G4, G5, G7 ✅ (re-review PASS) · merged (PR #6) + migration on prod · `docs/qa/M6-report.md` · left: G3 Mac baselines · deferred S3: K-M6-1, R-M6-4..10, R-M6-R1
-- [x] M7 — ✅ merged (PR #7) · `docs/qa/M7-report.md` · left: G3 Mac baselines, G6 after db push · deferred: Perfect day / streak tickets → M9, Weekly review +3 → M10
-- [x] M8 — ✅ merged (PR #8) + migration on prod · `docs/qa/M8-report.md` · left: G3 Mac baselines · deferred: R-M8-8 (S3), G3/G4 growth items → M10
-- [x] M9 — ✅ merged (PR #9, G7 re-review 2 PASS) · `docs/qa/M9-report.md` · left: G3 Mac baselines, G6 after `db push` · follow-up: streak milestones once per account + every 30 (R-M9-6, Minnie OK) · deferred: R-M9-10 (unlock reveal + streak-egg hatch → M10), Farm/Plan "today" pin, S4s in the report
-- [x] M10 — ✅ merged (PR #10, G7 re-review 3 PASS; CI green on 6 devices) · `docs/qa/M10-report.md` · includes the Stats redesign (plain words, 3 tabs) and Goodnight → Sleep (Minnie OK) · G6 ✅ on prod (2026-11-10) · left: G3 Mac baselines for Today/Plan/Stats · deferred to M14: R-M9-10, G3, G4 · **v1 complete (M0–M10)**
-- [x] Playtest R1 fixes — ✅ merged (PR #14, G7 re-review PASS) · P1–P9 + rule changes R1, R2, R3, R5, R7 · `docs/qa/R1-fixes-report.md` · G6 ✅ on prod (2026-11-12)
-- [x] Economy v2 — ✅ merged (PR #15, 2026-11-12, G7 re-review PASS) · market, seed shop, ticket exchange, upgrades, daily orders, reward jar, first-10 feedback · `docs/qa/ECON-report.md` · left: Minnie runs `db push --remote` (2 migrations) + G6 `qc:prod`; G3 Mac baselines for the Farm · deferred: long-term coin sinks → M13/M14
-- [x] Story (Som) — ✅ merged (PR #16, #17; G7 PASS) · `docs/qa/STORY-report.md`, `docs/qa/CAFE-report.md` · chapters 0–6 + R, Candle Lotus + Snow Strawberry beats, Som's café + coffee/tea & bedtime insight, sounds + auto-quiet on every screen · G6 ✅ on prod (2026-11-13) · waiting on Minnie: STORY-R7 · deferred: barista outfit, brewing from produce → M13
-- [ ] M11 — G1, G2, G4, G5, G7 ✅ (round 3 PASS) · merged (PR #18) · `docs/qa/M11-report.md` · left: `db push` (2 migrations), the one-time VAPID + cron setup (`docs/M11-push-setup.md`), then G6 · deferred S3: R-M11-3 client retry, R-M11-5, R-M11-6, R-M11-12, R-M11-15, R2-2
-- [ ] M12 — G1, G2, G4, G5, G7 ✅ (round 2 PASS) · merged (PR #20, 2026-11-14) · `docs/qa/M12-report.md` · left: `db push` (share) + redeploy (`docs/M12-share-setup.md`), then G6 + a real-iPhone copy check · deferred: R2-1 (after-midnight free time), R-M12-11 (new-request badge/push), R2-5, R2-6, S4s · R-M12-14 done (sick/vacation + slots inside Free = busy)
-- [ ] M13 — G1, G2, G4, G5, G7 ✅ (round 1 PASS) · PR #21 · `docs/qa/M13-report.md` · left: CI green, Minnie's merge OK, `db push` (share + factory), G6 · deferred: café brewing, mooncake, product orders, R-M13-7/8/9 S3–S4
-- [ ] M14 — G1–G5, G7 ✅ · merged (PRs #23, #24, #25, 2026-11-17) · `docs/qa/M14-report.md` · prod DB up to date · left: G6 `qc:prod`, `ADMIN_EMAILS` on Vercel · deferred: R-M14-6…10, 12, 16–18 (S3/S4)
-- [ ] Review fixes — `docs/REVIEW_FIX_PLAN.md` · A: PR #26 (G7 PASS) · B: built, in review · C, D, F: next · E: design only
+- [x] M3 — ✅ · `docs/qa/M3-report.md` · deferred S3: R-M3-5..14, R4-1, R4-3
+- [x] M4 — ✅ · `docs/qa/M4-report.md`
+- [x] M5 — ✅ · `docs/qa/M5-report.md` · deferred S3: R-M5-6..11
+- [x] M6 — ✅ (PR #6) · `docs/qa/M6-report.md` · deferred S3: K-M6-1, R-M6-4..10, R-M6-R1
+- [x] M7 — ✅ (PR #7) · `docs/qa/M7-report.md`
+- [x] M8 — ✅ (PR #8) · `docs/qa/M8-report.md` · deferred: R-M8-8 (S3)
+- [x] M9 — ✅ (PR #9) · `docs/qa/M9-report.md` · deferred: Farm/Plan "today" pin, S4s in the report
+- [x] M10 — ✅ (PR #10) · `docs/qa/M10-report.md` · includes the Stats redesign and Goodnight → Sleep · **v1 complete (M0–M10)**
+- [x] Playtest R1 fixes — ✅ (PR #14) · `docs/qa/R1-fixes-report.md`
+- [x] Economy v2 — ✅ (PR #15) · `docs/qa/ECON-report.md`
+- [x] Story (Som) — ✅ (PRs #16, #17) · `docs/qa/STORY-report.md`, `docs/qa/CAFE-report.md` · STORY-R7 decided 2026-11-30 (seasonal crops stay seasonal) · deferred: barista outfit, brewing from produce (now planned)
+- [x] M11 — ✅ (PR #18) · `docs/qa/M11-report.md` · push setup done (`docs/M11-push-setup.md`) · deferred S3: R-M11-3 client retry, R-M11-5, R-M11-6, R-M11-12, R-M11-15, R2-2
+- [x] M12 — ✅ (PR #20) · `docs/qa/M12-report.md` · deferred: R2-1 (after-midnight free time), R-M12-11 (new-request badge/push, now planned), R2-5, R2-6, S4s
+- [x] M13 — ✅ (PR #21) · `docs/qa/M13-report.md` · deferred: café brewing, mooncake, product orders (now planned), R-M13-7/8/9 S3–S4
+- [x] M14 — ✅ (PRs #23–#25) · `docs/qa/M14-report.md` · deferred: R-M14-6…10, 12, 16–18 (S3/S4)
+- [x] Review fixes A–F — ✅ (`docs/REVIEW_FIX_PLAN.md`) · Phase E shipped as invites
+- [x] Flexibility batch — ✅ (PRs #41–#44): farm hurt by missed days, tracked blocks, stretch / set aside a block, 10-second planning, gentler wording, block funnel on `/admin/retention`
+- [x] Sparkle crops — ✅ (PR #45) · `docs/qa/SPARKLE-report.md` · deferred: sparkle in the yard and the factory (now planned)
+- [x] Block Clock notifications + Now bar + iPhone sound — ✅ (PR #46) · `docs/qa/NOTI-report.md` · nightly planner verified on prod 2026-11-30 · not doing: native Live Activity
+- [x] Tutorial (First steps with Som) — ✅ (PR #47) · `docs/qa/TUTORIAL-report.md`

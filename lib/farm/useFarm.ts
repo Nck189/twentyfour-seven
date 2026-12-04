@@ -15,7 +15,7 @@ import {
 import { QUIET_RETRY_MS } from "@/lib/supabase/fetchWithTimeout";
 import { getSupabase } from "@/lib/supabase/client";
 import { notifyWalletChange, onWalletChange } from "@/lib/market/changes";
-import { addDays } from "@/lib/time";
+import { addDays, localDate } from "@/lib/time";
 import { loadDayContext } from "@/lib/today/loadContext";
 import { currentBlock, currentDayDate, timelineFor } from "@/lib/today/day";
 import { FARM_HISTORY_DAYS, skyPhaseFor, type SkyPhase } from "./sky";
@@ -108,7 +108,19 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
     const load = async () => {
       const { ctx, userId: uid } = await loadDayContext(client, -1, 1);
       const now = new Date();
-      const today = currentDayDate(ctx, now);
+      // The same wake-day as the server's `_wake_day`: an early "I'm up" or a frozen target counts
+      // (seasonal planting and regrowth turn on the server's day; G7 SEAS-2).
+      const d0 = localDate(now, ctx.timezone);
+      const [pressedRow, frozenRow] = await Promise.all([
+        client.from("wake_events").select("date").eq("date", d0).maybeSingle(),
+        client.from("wake_snapshots").select("target_wake").eq("date", d0).maybeSingle(),
+      ]);
+      const today = currentDayDate(
+        ctx,
+        now,
+        frozenRow.data?.target_wake ? { [d0]: frozenRow.data.target_wake as string } : undefined,
+        pressedRow.data ? new Set([d0]) : undefined,
+      );
       let plots = await client.from("plots").select("slot, crop_id, star, planted_on, harvested_on");
       // Before the M6 migration reaches prod there's no harvested_on: read without it (the farm
       // shows; planting answers "Couldn't do that" until the RPCs exist).
@@ -257,6 +269,8 @@ export function useFarm({ live = true, delayMs = 0 }: { live?: boolean; delayMs?
     async (slot: BlockKey, crop: CropId, replace = false) => {
       const { error } = await client.rpc("plant_seed", { p_slot: slot, p_crop: crop, p_replace: replace });
       if (!error) setReload((r) => r + 1);
+      // Out of its month on the server's day (e.g. the page stayed open over midnight): say why.
+      if (error?.message === "out of season") return "season" as const;
       return !error;
     },
     [client],
