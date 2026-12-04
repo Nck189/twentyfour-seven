@@ -34,6 +34,7 @@ import { logEvent } from "@/lib/db/events";
 import { SetupCard, SetupRewardNotice } from "@/components/setup/SetupCard";
 import { isStandalone, useSetupRewards } from "@/lib/setup/useSetupRewards";
 import { MORE_GROUPS, hashRedirect, type MoreGroup } from "@/lib/more/groups";
+import { usePendingRequests } from "@/lib/share/usePendingRequests";
 
 const noop = () => () => {};
 
@@ -75,6 +76,7 @@ export function MoreScreen() {
     if (to) router.replace(to);
   }, [router]);
 
+  const requests = usePendingRequests() ?? 0;
   return (
     <>
       <ScreenHeader title={t("title")} />
@@ -91,7 +93,14 @@ export function MoreScreen() {
                 <span className="text-primary">{GROUP_ICON[g]}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{t(`groups.${g}.title`)}</span>
-                  <span className="block text-sm text-muted">{t(`groups.${g}.hint`)}</span>
+                  {/* Time requests waiting (R-M12-11): said on the Sharing row itself. */}
+                  {g === "sharing" && requests > 0 ? (
+                    <span className="block text-sm font-bold text-primary">
+                      {t("requestsWaiting", { n: requests })}
+                    </span>
+                  ) : (
+                    <span className="block text-sm text-muted">{t(`groups.${g}.hint`)}</span>
+                  )}
                 </span>
                 <ChevronIcon className="h-4 w-4 -rotate-90 text-muted" />
               </Link>

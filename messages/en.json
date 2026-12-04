@@ -19,7 +19,8 @@
     "farm": "Farm",
     "stats": "Stats",
     "more": "More",
-    "nav": "Main navigation"
+    "nav": "Main navigation",
+    "moreWithRequests": "More, {n, plural, one {# time request} other {# time requests}} waiting"
   },
   "login": {
     "title": "Welcome to 24/7",
@@ -643,7 +644,8 @@
     "backTo": "Back to More",
     "ambience": "Farm sounds",
     "ambienceHint": "Birds by day, crickets at night, on the Farm tab.",
-    "soundSilentHint": "On iPhone, sounds follow the silent switch on the side."
+    "soundSilentHint": "On iPhone, sounds follow the silent switch on the side.",
+    "requestsWaiting": "{n, plural, one {# time request waiting} other {# time requests waiting}}"
   },
   "blocks": {
     "name": {
@@ -1523,14 +1525,16 @@
       "first10": "First-10 nudge",
       "wake": "\"I'm up\" reminder",
       "night": "Night ritual",
-      "ending": "Time left"
+      "ending": "Time left",
+      "booking": "Time requests"
     },
     "kindHint": {
       "block_start": "When a block begins: until when, and its first 10 minutes. The end of the block before it comes in the same one.",
       "first10": "10 min in, only if the block hasn't started",
       "wake": "10 min after your wake time, only if you haven't pressed it",
       "night": "At Down Time, only if it isn't done yet",
-      "ending": "10 min before a block of an hour or more ends, with what's next (and halfway in Full)"
+      "ending": "10 min before a block of an hour or more ends, with what's next (and halfway in Full)",
+      "booking": "When someone asks for a time on your share link"
     },
     "quiet": "Quiet hours",
     "quietHint": "No notifications between these times.",
@@ -1578,6 +1582,10 @@
       "calm": "Only \"I'm up\", the Night ritual and Focus starting.",
       "balanced": "Each block's start, a nudge if it hasn't started, and 10 min before long blocks end. About 4 a day when things go to plan.",
       "full": "Everything in Balanced, plus Free time and halfway through long blocks."
+    },
+    "booking": {
+      "title": "{name} asked for a time",
+      "body": "{when}. Tap to accept or decline."
     }
   },
   "share": {

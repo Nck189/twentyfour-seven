@@ -52,6 +52,8 @@ type ProfilePush = {
   /** Before the Block Clock migration these two are missing: the defaults apply. */
   push_ending?: boolean;
   push_mode?: string;
+  /** Before the booking-notify migration this is missing: on by default. */
+  push_booking?: boolean;
   push_wake: boolean;
   push_night: boolean;
   push_quiet_start: string | null;
@@ -70,6 +72,7 @@ const toPrefs = (p: ProfilePush | null): PushPrefs =>
           : "balanced",
         wake: p.push_wake,
         night: p.push_night,
+        booking: p.push_booking ?? true,
         quietStart: p.push_quiet_start,
         quietEnd: p.push_quiet_end,
       }
@@ -87,8 +90,14 @@ export function usePush() {
         currentState().catch(() => "unsupported" as const),
         client
           .from("profiles")
-          .select(`${PUSH_COLUMNS}, push_ending, push_mode`)
+          .select(`${PUSH_COLUMNS}, push_ending, push_mode, push_booking`)
           .maybeSingle()
+          // Before the booking-notify migration: without its switch.
+          .then(async (r) =>
+            r.error?.code === "42703"
+              ? await client.from("profiles").select(`${PUSH_COLUMNS}, push_ending, push_mode`).maybeSingle()
+              : r,
+          )
           // Before the Block Clock migration: the old switches only.
           .then(async (r) =>
             r.error?.code === "42703" ? await client.from("profiles").select(PUSH_COLUMNS).maybeSingle() : r,
@@ -160,15 +169,38 @@ export function usePush() {
       let saved = next;
       let r = await client
         .from("profiles")
-        .update({ ...base, push_ending: next.ending, push_mode: next.mode })
+        .update({ ...base, push_ending: next.ending, push_mode: next.mode, push_booking: next.booking })
         .eq("user_id", auth.user.id);
+      // Before the booking-notify migration: everything else saves; the requests switch can't yet.
+      if (r.error?.code === "PGRST204" || r.error?.code === "42703") {
+        const older = await client
+          .from("profiles")
+          .update({ ...base, push_ending: next.ending, push_mode: next.mode })
+          .eq("user_id", auth.user.id);
+        if (!older.error) {
+          const prev = prefs ?? DEFAULT_PUSH_PREFS;
+          saved = { ...next, booking: prev.booking };
+          setPrefs(saved);
+          // Every saved change leaves an events row, this path too (G7 BOOK-4).
+          await client.from("events").insert({
+            user_id: auth.user.id,
+            type: "push_prefs_changed",
+            payload: { ...saved },
+          });
+          return next.booking === prev.booking;
+        }
+        r = older;
+      }
       // Before the Block Clock migration: the older switches still save; the mode and "time left"
       // can't yet, so they stay as they were instead of looking saved (G7 NOTI R2 S4-3).
       if (r.error?.code === "PGRST204" || r.error?.code === "42703") {
         r = await client.from("profiles").update(base).eq("user_id", auth.user.id);
         const prev = prefs ?? DEFAULT_PUSH_PREFS;
-        saved = { ...next, mode: prev.mode, ending: prev.ending };
-        if (!r.error && (next.mode !== prev.mode || next.ending !== prev.ending)) {
+        saved = { ...next, mode: prev.mode, ending: prev.ending, booking: prev.booking };
+        if (
+          !r.error &&
+          (next.mode !== prev.mode || next.ending !== prev.ending || next.booking !== prev.booking)
+        ) {
           setPrefs(saved);
           return false;
         }

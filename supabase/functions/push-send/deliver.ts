@@ -31,6 +31,11 @@ export function tagFor(ref: string): string {
   return day && block ? `block:${day}:${block}` : ref;
 }
 
+/** Where a tap opens: a time request opens the requests inbox; everything else opens Today. */
+export function urlFor(ref: string): string {
+  return ref.startsWith("booking:") ? "/more/sharing#requests" : "/today";
+}
+
 export async function deliver(rows: readonly DueRow[], deps: Deps) {
   let sent = 0;
   let gone = 0;
@@ -41,7 +46,7 @@ export async function deliver(rows: readonly DueRow[], deps: Deps) {
       batch.map((r) =>
         deps.send(
           { endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } },
-          JSON.stringify({ title: r.title, body: r.body, tag: tagFor(r.ref), url: "/today" }),
+          JSON.stringify({ title: r.title, body: r.body, tag: tagFor(r.ref), url: urlFor(r.ref) }),
         ),
       ),
     );

@@ -33,6 +33,9 @@ test("CJ-SHARE-1 a friend asks for a free time through the link; the owner accep
     .catch(() => undefined);
   await card.getByRole("button", { name: "Copy free times" }).click();
   await expect(card.getByRole("status")).toContainText("Free times copied");
+  // WebKit keeps the clipboard grant it doesn't know, and every later new page in this context
+  // (axe opens one) then fails with "Unknown permission".
+  await page.context().clearPermissions();
 
   // A friend, not signed in, on a phone.
   const friendCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -57,13 +60,24 @@ test("CJ-SHARE-1 a friend asks for a free time through the link; the owner accep
   await expect(cta).toBeVisible();
   await friendCtx.close();
 
-  // The owner answers in More.
-  await page.reload();
+  // The owner is told (R-M12-11): a count on the More tab and on the Sharing row.
+  await page.goto("/more");
+  const moreTab = page.getByRole("link", { name: "More, 1 time request waiting" }).filter({ visible: true });
+  await expect(moreTab).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sharing/ }).getByText("1 time request waiting")).toBeVisible();
+  await expectNoSeriousA11y(page);
+
+  // The owner answers in More; the notification's link brings the inbox into view (G7 BOOK-3).
+  await page.goto("/more/sharing#requests");
+  await settle(page);
+  await expect(page.locator("#requests")).toBeInViewport();
   const inbox = page.locator("#share");
   await expect(inbox.getByText(/^Ploy · /)).toBeVisible();
   await expect(inbox.getByText("Coffee and notes?")).toBeVisible();
   await inbox.getByRole("button", { name: "Accept" }).click();
   await expect(inbox.getByRole("status")).toContainText("Accepted Ploy's request");
+  // Answered: the count is gone at once.
+  await expect(page.getByRole("link", { name: "More", exact: true }).filter({ visible: true })).toBeVisible();
   await expect
     .poll(async () => {
       const plans = (await rest(`day_plans?user_id=eq.${id}&select=overrides`)) as {

@@ -97,6 +97,13 @@ export function NotificationsCard() {
               onChange={(on) => void update({ ...prefs, [k]: on })}
             />
           ))}
+          <Toggle
+            label={t("kind.booking")}
+            hint={t("kindHint.booking")}
+            on={prefs.booking}
+            disabled={busy}
+            onChange={(on) => void update({ ...prefs, booking: on })}
+          />
           <fieldset className="mt-2">
             <legend className="font-bold">{t("quiet")}</legend>
             <p className="mb-2 text-sm text-muted">{t("quietHint")}</p>
