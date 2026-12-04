@@ -10,6 +10,19 @@ import { useEffect, type ReactNode } from "react";
 import { AppMark } from "@/components/art/AppMark";
 import { useStatsRevealed } from "@/lib/unlocks/useUnlocks";
 import { NAV_ITEMS } from "./nav";
+import { usePendingRequests } from "@/lib/share/usePendingRequests";
+
+/** The More tab's count of time requests waiting for an answer (R-M12-11); never black. */
+function TabBadge({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -top-1 -right-2 min-w-5 rounded-full bg-accent px-1 text-center text-[11px] leading-5 font-bold text-on-primary"
+    >
+      {n > 9 ? "9+" : n}
+    </span>
+  );
+}
 
 /**
  * Phone: content + bottom tab bar.
@@ -24,6 +37,10 @@ export function AppShell({ children, side }: { children: ReactNode; side: ReactN
   // First-time tips: at most one per screen visit, so a new screen may show the next one.
   const newVisit = useTipsStore((s) => s.newVisit);
   useEffect(() => newVisit(), [pathname, newVisit]);
+  const requests = usePendingRequests(pathname) ?? 0;
+  const badge = (key: string) => (key === "more" && requests > 0 ? requests : 0);
+  const label = (key: (typeof NAV_ITEMS)[number]["key"]) =>
+    badge(key) > 0 ? t("moreWithRequests", { n: badge(key) }) : t(key);
   const items = NAV_ITEMS.filter((i) => i.key !== "stats" || statsShown || isActive(i.href));
 
   return (
@@ -42,8 +59,12 @@ export function AppShell({ children, side }: { children: ReactNode; side: ReactN
               isActive(href) ? "bg-primary-soft text-primary" : "text-muted"
             }`}
           >
-            <Icon className="h-6 w-6" />
-            {t(key)}
+            <span className="relative">
+              <Icon className="h-6 w-6" />
+              {badge(key) > 0 && <TabBadge n={badge(key)} />}
+            </span>
+            <span aria-hidden={badge(key) > 0 || undefined}>{t(key)}</span>
+            {badge(key) > 0 && <span className="sr-only">{label(key)}</span>}
           </Link>
         ))}
       </nav>
@@ -70,8 +91,12 @@ export function AppShell({ children, side }: { children: ReactNode; side: ReactN
                   isActive(href) ? "text-primary" : "text-muted"
                 }`}
               >
-                <Icon className="h-6 w-6" />
-                {t(key)}
+                <span className="relative">
+                  <Icon className="h-6 w-6" />
+                  {badge(key) > 0 && <TabBadge n={badge(key)} />}
+                </span>
+                <span aria-hidden={badge(key) > 0 || undefined}>{t(key)}</span>
+                {badge(key) > 0 && <span className="sr-only">{label(key)}</span>}
               </Link>
             </li>
           ))}

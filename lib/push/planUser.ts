@@ -39,6 +39,7 @@ export function prefsOf(p: PushProfile): PushPrefs {
     wake: p.push_wake,
     night: p.push_night,
     mode: (PUSH_MODES as readonly string[]).includes(p.push_mode) ? (p.push_mode as PushMode) : "balanced",
+    booking: true,
     quietStart: p.push_quiet_start,
     quietEnd: p.push_quiet_end,
   };
