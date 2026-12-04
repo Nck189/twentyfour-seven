@@ -33,6 +33,9 @@ test("CJ-SHARE-1 a friend asks for a free time through the link; the owner accep
     .catch(() => undefined);
   await card.getByRole("button", { name: "Copy free times" }).click();
   await expect(card.getByRole("status")).toContainText("Free times copied");
+  // WebKit keeps the clipboard grant it doesn't know, and every later new page in this context
+  // (axe opens one) then fails with "Unknown permission".
+  await page.context().clearPermissions();
 
   // A friend, not signed in, on a phone.
   const friendCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
